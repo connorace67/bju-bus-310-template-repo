@@ -70,3 +70,5 @@ Result: Houston $183,343 (4,432 trips, $41.37 per trip) · Los Angeles $153,686 
 - Payment chi-square: χ² = 1.9348
 
 All three match. It also compares the database with the course reference sheet: riders (1,600 vs. 1,700) and reviews (15,136 vs. ~12,000) differ, so the database values are used. Output: `output/baseline_reconciliation.md`.
+
+**GitHub Agent result (reported automatically):** Copied the checked files into the repository and wrote a README organized around the rubric. Re-ran all three scripts from the repository root: every one exited 0 and the outputs came out identical. Confirmed that no database file or personal data is in the repository. Pushed five commits to `main`. The lead Claude session then confirmed that GitHub's copy matches the local commit.
