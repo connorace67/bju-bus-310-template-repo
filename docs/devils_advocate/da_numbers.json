@@ -1,0 +1,846 @@
+{
+  "headline": [
+    {
+      "city": "Chicago",
+      "trips": 3979,
+      "collected": 112708.81,
+      "per_trip": 28.3259,
+      "gross_fare": 116518.02,
+      "avg_km": 14.2339,
+      "avg_min": 25.516,
+      "surge_share": 0.2398,
+      "bad_pay_rate": 0.0294,
+      "fare_per_km": 2.0573,
+      "min_per_km": 1.7926,
+      "collection_rate": 0.9673
+    },
+    {
+      "city": "Houston",
+      "trips": 4432,
+      "collected": 183343.31,
+      "per_trip": 41.3681,
+      "gross_fare": 188019.38,
+      "avg_km": 22.2516,
+      "avg_min": 34.6051,
+      "surge_share": 0.2283,
+      "bad_pay_rate": 0.025,
+      "fare_per_km": 1.9065,
+      "min_per_km": 1.5552,
+      "collection_rate": 0.9751
+    },
+    {
+      "city": "Los Angeles",
+      "trips": 3580,
+      "collected": 153685.69,
+      "per_trip": 42.929,
+      "gross_fare": 158414.18,
+      "avg_km": 22.6193,
+      "avg_min": 39.9469,
+      "surge_share": 0.2411,
+      "bad_pay_rate": 0.0293,
+      "fare_per_km": 1.9563,
+      "min_per_km": 1.7661,
+      "collection_rate": 0.9702
+    },
+    {
+      "city": "New York",
+      "trips": 4836,
+      "collected": 136999.77,
+      "per_trip": 28.3292,
+      "gross_fare": 141638.34,
+      "avg_km": 13.8466,
+      "avg_min": 26.8759,
+      "surge_share": 0.2448,
+      "bad_pay_rate": 0.0279,
+      "fare_per_km": 2.1152,
+      "min_per_km": 1.941,
+      "collection_rate": 0.9673
+    }
+  ],
+  "headline_sql": "SELECT l.city, COUNT(*) AS trips,\n       ROUND(SUM(CASE WHEN p.status='success' THEN p.amount ELSE 0 END),2) AS collected,\n       ROUND(AVG(CASE WHEN p.status='success' THEN p.amount ELSE 0 END),4) AS per_trip\nFROM trips t JOIN payments p ON p.trip_id=t.trip_id\nJOIN locations l ON l.location_id=t.pickup_location_id\nWHERE t.status='completed' GROUP BY l.city ORDER BY collected DESC",
+  "gap_decomposition_vs_houston_midpoint": [
+    {
+      "vs": "Chicago",
+      "gap": 70634.5,
+      "volume_effect": 15785.69,
+      "per_trip_effect": 54848.81,
+      "check": 0.0
+    },
+    {
+      "vs": "Los Angeles",
+      "gap": 29657.62,
+      "volume_effect": 35910.54,
+      "per_trip_effect": -6252.92,
+      "check": 0.0
+    },
+    {
+      "vs": "New York",
+      "gap": 46343.54,
+      "volume_effect": -14078.84,
+      "per_trip_effect": 60422.38,
+      "check": 0.0
+    }
+  ],
+  "fare_formula": {
+    "base_fare_eq": "base_fare = 2.5003 + 1.1000*distance_km + 0.2000*duration_mins",
+    "max_abs_resid": 0.0053818861429846265,
+    "total_eq_base_x_surge_mismatches": 0,
+    "per_city": {
+      "Chicago": [
+        2.5003,
+        1.1,
+        0.2
+      ],
+      "Houston": [
+        2.5002,
+        1.1,
+        0.2
+      ],
+      "Los Angeles": [
+        2.5004,
+        1.1,
+        0.2
+      ],
+      "New York": [
+        2.5002,
+        1.1,
+        0.2
+      ]
+    }
+  },
+  "model_A_city_only": {
+    "n": 16827,
+    "k": 4,
+    "r2": 0.06643775502659499,
+    "adj_r2": 0.06627127540138422,
+    "rmse": 25.80047785177129,
+    "F": 399.07439089014986,
+    "F_p": 1.9349871041567806e-250,
+    "breusch_pagan_LM": 178.93234980473818,
+    "breusch_pagan_p": 1.4997730110048352e-38,
+    "coefs": {
+      "const": {
+        "b": 28.325913546117086,
+        "se": 0.4090164547561712,
+        "t": 69.2537261441062,
+        "p": 0.0,
+        "se_hc3": 0.3733796638544042,
+        "p_hc3": 0.0
+      },
+      "Houston": {
+        "b": 13.04216181489373,
+        "se": 0.5634621144632852,
+        "t": 23.14647512249654,
+        "p": 1.0444497963167872e-116,
+        "se_hc3": 0.5901361155067048,
+        "p_hc3": 1.0325871618098353e-106
+      },
+      "Los_Angeles": {
+        "b": 14.603050141033723,
+        "se": 0.5943351821080444,
+        "t": 24.57039492301001,
+        "p": 5.285789129787461e-131,
+        "se_hc3": 0.5871665810702681,
+        "p_hc3": 4.077742028208729e-134
+      },
+      "New_York": {
+        "b": 0.003236577952374623,
+        "se": 0.5522157539185304,
+        "t": 0.005861075004484792,
+        "p": 0.995323635014264,
+        "se_hc3": 0.48595300103442163,
+        "p_hc3": 0.9946859920537089
+      }
+    }
+  },
+  "model_B_city_distance_surge": {
+    "n": 16827,
+    "k": 6,
+    "r2": 0.8106486093077033,
+    "adj_r2": 0.8105923250824217,
+    "rmse": 11.620268857085243,
+    "F": 14402.767476182707,
+    "F_p": 0.0,
+    "breusch_pagan_LM": 2583.167535502517,
+    "breusch_pagan_p": 0.0,
+    "coefs": {
+      "const": {
+        "b": -30.275949876121093,
+        "se": 0.3059335019609874,
+        "t": -98.96251859327874,
+        "p": 0.0,
+        "se_hc3": 0.4762103619143984,
+        "p_hc3": 0.0
+      },
+      "Houston": {
+        "b": -0.22827027328421912,
+        "se": 0.26271606634378486,
+        "t": -0.8688858525519688,
+        "p": 0.38492196539261175,
+        "se_hc3": 0.2522074057781522,
+        "p_hc3": 0.36543094050431296
+      },
+      "Los_Angeles": {
+        "b": 0.6261097022749584,
+        "se": 0.2769517376580905,
+        "t": 2.260717724934152,
+        "p": 0.02378946556936124,
+        "se_hc3": 0.2709146210678303,
+        "p_hc3": 0.020839580974176392
+      },
+      "New_York": {
+        "b": 0.3171903751887157,
+        "se": 0.24874259974450422,
+        "t": 1.2751751228559867,
+        "p": 0.20226487612051364,
+        "se_hc3": 0.2285038670358008,
+        "p_hc3": 0.1651194411800584
+      },
+      "distance_km": {
+        "b": 1.685366418749372,
+        "se": 0.008472628739156444,
+        "t": 198.91895073372132,
+        "p": 0.0,
+        "se_hc3": 0.01173066961737182,
+        "p_hc3": 0.0
+      },
+      "surge_multiplier": {
+        "b": 27.50370546499734,
+        "se": 0.1687479691664461,
+        "t": 162.98688275097882,
+        "p": 0.0,
+        "se_hc3": 0.34702871893418,
+        "p_hc3": 0.0
+      }
+    }
+  },
+  "sklearn_check_model_B": {
+    "intercept": -30.275949876120684,
+    "coefs": {
+      "Houston": -0.2282702732841892,
+      "Los_Angeles": 0.6261097022749669,
+      "New_York": 0.31719037518866694,
+      "distance_km": 1.68536641874937,
+      "surge_multiplier": 27.503705464997104
+    },
+    "r2": 0.8106486093077033
+  },
+  "vif_model_B": {
+    "Houston": 1.6687085872764251,
+    "Los_Angeles": 1.6009202724696698,
+    "New_York": 1.5790758287999445,
+    "distance_km": 1.1575492481645342,
+    "surge_multiplier": 1.0002514900253807
+  },
+  "alternative_models": {
+    "B_success_only": {
+      "r2": 0.88236645983901,
+      "adj_r2": 0.88233049287877,
+      "rmse": 9.059668200389085,
+      "coefs": {
+        "const": {
+          "b": -31.2779,
+          "se": 0.242,
+          "p": 0.0,
+          "se_hc3": 0.4011
+        },
+        "Houston": {
+          "b": -0.5246,
+          "se": 0.2077,
+          "p": 0.011529984088435526,
+          "se_hc3": 0.1983
+        },
+        "Los_Angeles": {
+          "b": 0.5228,
+          "se": 0.2192,
+          "p": 0.017068394087474893,
+          "se_hc3": 0.2025
+        },
+        "New_York": {
+          "b": 0.3453,
+          "se": 0.1968,
+          "p": 0.07935601032845814,
+          "se_hc3": 0.1834
+        },
+        "distance_km": {
+          "b": 1.7465,
+          "se": 0.0067,
+          "p": 0.0,
+          "se_hc3": 0.01
+        },
+        "surge_multiplier": {
+          "b": 28.326,
+          "se": 0.1334,
+          "p": 0.0,
+          "se_hc3": 0.3012
+        }
+      }
+    },
+    "B_gross_total_fare": {
+      "r2": 0.8828218243052762,
+      "adj_r2": 0.8827869933868723,
+      "rmse": 9.052584372162437,
+      "coefs": {
+        "const": {
+          "b": -31.3502,
+          "se": 0.2383,
+          "p": 0.0,
+          "se_hc3": 0.3935
+        },
+        "Houston": {
+          "b": -0.6017,
+          "se": 0.2047,
+          "p": 0.0032864931353475185,
+          "se_hc3": 0.1956
+        },
+        "Los_Angeles": {
+          "b": 0.4935,
+          "se": 0.2158,
+          "p": 0.022202328615785263,
+          "se_hc3": 0.1994
+        },
+        "New_York": {
+          "b": 0.3306,
+          "se": 0.1938,
+          "p": 0.08797215575712561,
+          "se_hc3": 0.1812
+        },
+        "distance_km": {
+          "b": 1.7452,
+          "se": 0.0066,
+          "p": 0.0,
+          "se_hc3": 0.0098
+        },
+        "surge_multiplier": {
+          "b": 28.4417,
+          "se": 0.1315,
+          "p": 0.0,
+          "se_hc3": 0.2968
+        }
+      }
+    },
+    "C_with_dist_x_surge": {
+      "r2": 0.9025569747955701,
+      "adj_r2": 0.9025222150957349,
+      "rmse": 8.336240121453347,
+      "coefs": {
+        "const": {
+          "b": -0.3046,
+          "se": 0.3237,
+          "p": 0.3467910417851251,
+          "se_hc3": 0.3002
+        },
+        "Houston": {
+          "b": -0.172,
+          "se": 0.1885,
+          "p": 0.3615148947275768,
+          "se_hc3": 0.1827
+        },
+        "Los_Angeles": {
+          "b": 0.7667,
+          "se": 0.1987,
+          "p": 0.00011435235307141362,
+          "se_hc3": 0.2097
+        },
+        "New_York": {
+          "b": 0.4909,
+          "se": 0.1785,
+          "p": 0.005950585185112665,
+          "se_hc3": 0.1659
+        },
+        "distance_km": {
+          "b": 0.0168,
+          "se": 0.0146,
+          "p": 0.2485355975094506,
+          "se_hc3": 0.0225
+        },
+        "surge_multiplier": {
+          "b": 3.7434,
+          "se": 0.2241,
+          "p": 4.0853475291932955e-62,
+          "se_hc3": 0.2375
+        },
+        "dist_x_surge": {
+          "b": 1.3205,
+          "se": 0.0105,
+          "p": 0.0,
+          "se_hc3": 0.0198
+        }
+      }
+    },
+    "D_leaky_with_duration_gross": {
+      "r2": 0.9999999753188472,
+      "adj_r2": 0.9999999753071068,
+      "rmse": 0.004154996539698716,
+      "coefs": {
+        "const": {
+          "b": -0.0001,
+          "se": 0.0002,
+          "p": 0.5678828681016646,
+          "se_hc3": 0.0002
+        },
+        "Houston": {
+          "b": -0.0,
+          "se": 0.0001,
+          "p": 0.6825143500844826,
+          "se_hc3": 0.0001
+        },
+        "Los_Angeles": {
+          "b": -0.0001,
+          "se": 0.0001,
+          "p": 0.4439457227668642,
+          "se_hc3": 0.0001
+        },
+        "New_York": {
+          "b": -0.0002,
+          "se": 0.0001,
+          "p": 0.06638852632285186,
+          "se_hc3": 0.0001
+        },
+        "distance_km": {
+          "b": -0.0,
+          "se": 0.0,
+          "p": 0.19143095942108723,
+          "se_hc3": 0.0
+        },
+        "surge_multiplier": {
+          "b": 2.5004,
+          "se": 0.0001,
+          "p": 0.0,
+          "se_hc3": 0.0002
+        },
+        "dist_x_surge": {
+          "b": 1.1,
+          "se": 0.0,
+          "p": 0.0,
+          "se_hc3": 0.0
+        },
+        "duration_mins": {
+          "b": 0.0,
+          "se": 0.0,
+          "p": 0.008330153223172472,
+          "se_hc3": 0.0
+        },
+        "dur_x_surge": {
+          "b": 0.2,
+          "se": 0.0,
+          "p": 0.0,
+          "se_hc3": 0.0
+        }
+      }
+    }
+  },
+  "model_B_residual_mean_by_distance_bin": {
+    "(0, 5]": -1.031,
+    "(5, 10]": -0.71,
+    "(10, 20]": 1.042,
+    "(20, 30]": 0.67,
+    "(30, 40]": -0.889,
+    "(40, 50]": -1.045,
+    "(50, 70]": -7.814
+  },
+  "model_B_residual_mean_by_surge_bin": {
+    "(0.99, 1.0]": 0.002,
+    "(1.0, 1.5]": 0.259,
+    "(1.5, 2.0]": -0.035,
+    "(2.0, 2.5]": -0.517,
+    "(2.5, 3.0]": 0.371
+  },
+  "model_B_residual_skew_kurt": {
+    "skew": -1.5990733245021738,
+    "excess_kurtosis": 15.13633602958598,
+    "share_exactly_zero_y": 0.02781244428596898
+  },
+  "chi2_city_x_failed_refunded": {
+    "table": {
+      "0": {
+        "Chicago": 3862,
+        "Houston": 4321,
+        "Los Angeles": 3475,
+        "New York": 4701
+      },
+      "1": {
+        "Chicago": 117,
+        "Houston": 111,
+        "Los Angeles": 105,
+        "New York": 135
+      }
+    },
+    "chi2": 1.9348446959607974,
+    "chi2_hand": 1.9348446959607974,
+    "dof": 3,
+    "p": 0.5860394405173548,
+    "cramers_v": 0.010723084004778219,
+    "min_expected": 99.56855054376894,
+    "rates": {
+      "Chicago": 0.029404372958029657,
+      "Houston": 0.025045126353790612,
+      "Los Angeles": 0.029329608938547486,
+      "New York": 0.02791563275434243
+    }
+  },
+  "chi2_city_x_cancelled": {
+    "table": {
+      "0": {
+        "Chicago": 3979,
+        "Houston": 4432,
+        "Los Angeles": 3580,
+        "New York": 4836
+      },
+      "1": {
+        "Chicago": 664,
+        "Houston": 830,
+        "Los Angeles": 660,
+        "New York": 812
+      }
+    },
+    "chi2": 7.036206357751978,
+    "chi2_hand": 7.036206357751978,
+    "dof": 3,
+    "p": 0.07075266263035906,
+    "cramers_v": 0.01885443278426129,
+    "min_expected": 635.3680594149447,
+    "rates": {
+      "Chicago": 0.14301098427740686,
+      "Houston": 0.15773470163435957,
+      "Los Angeles": 0.15566037735849056,
+      "New York": 0.14376770538243627
+    }
+  },
+  "chi2_city_x_cancelled_incl_in_progress": {
+    "chi2": 6.654538340130024,
+    "chi2_hand": 6.654538340130024,
+    "dof": 3,
+    "p": 0.08376312972415288,
+    "cramers_v": 0.01824080362830819,
+    "min_expected": 635.3172,
+    "rates": {
+      "Chicago": 0.1414873215427232,
+      "Houston": 0.15575154813285794,
+      "Los Angeles": 0.15406162464985995,
+      "New York": 0.1426062521952933
+    }
+  },
+  "chi2_city_x_paystatus_3way": {
+    "table": {
+      "failed": {
+        "Chicago": 76,
+        "Houston": 69,
+        "Los Angeles": 77,
+        "New York": 103
+      },
+      "refunded": {
+        "Chicago": 41,
+        "Houston": 42,
+        "Los Angeles": 28,
+        "New York": 32
+      },
+      "success": {
+        "Chicago": 3862,
+        "Houston": 4321,
+        "Los Angeles": 3475,
+        "New York": 4701
+      }
+    },
+    "chi2": 9.393904618354991,
+    "dof": 6,
+    "p": 0.15260684609629438,
+    "cramers_v": 0.016707240639047855
+  },
+  "attack_checks": {
+    "pickup_vs_dropoff_city_differ": 0,
+    "payments_amount_ne_total_fare": 0,
+    "payment_method_mismatch": 0,
+    "payments_per_completed_trip_max": 1,
+    "payments_on_non_completed": 0,
+    "nonpositive_values": 0,
+    "surge_outside_1_3": 0,
+    "surge_share_gt1_by_status": {
+      "cancelled": 0.2518543492919757,
+      "completed": 0.23848576692220835,
+      "in_progress": 0.2463768115942029
+    },
+    "distance_by_status": {
+      "cancelled": {
+        "mean": 17.99,
+        "std": 11.424,
+        "min": 0.5,
+        "max": 59.5
+      },
+      "completed": {
+        "mean": 18.018,
+        "std": 11.376,
+        "min": 0.5,
+        "max": 60.18
+      },
+      "in_progress": {
+        "mean": 17.923,
+        "std": 11.53,
+        "min": 0.5,
+        "max": 44.85
+      }
+    },
+    "distance_ks_cancelled_vs_completed_p": 0.6017176713215353,
+    "corr_distance_duration_by_status": {
+      "cancelled": 0.7882820645440055,
+      "completed": 0.7838317834710657,
+      "in_progress": 0.8440029768134398
+    },
+    "cancelled_have_started_at_share": 1.0,
+    "cancelled_have_duration_share": 1.0,
+    "completed_duration_equals_completed_minus_started": 1.0,
+    "date_range_by_city": {
+      "Chicago": {
+        "min": "2022-01-01 01:06:07",
+        "max": "2024-06-29 15:59:41"
+      },
+      "Houston": {
+        "min": "2022-01-01 00:32:27",
+        "max": "2024-06-29 23:38:24"
+      },
+      "Los Angeles": {
+        "min": "2022-01-01 03:13:02",
+        "max": "2024-06-29 21:50:08"
+      },
+      "New York": {
+        "min": "2022-01-01 05:43:11",
+        "max": "2024-06-29 13:38:58"
+      }
+    },
+    "completed_by_city_year": {
+      "Chicago": {
+        "2022": 1564,
+        "2023": 1599,
+        "2024": 816
+      },
+      "Houston": {
+        "2022": 1795,
+        "2023": 1764,
+        "2024": 873
+      },
+      "Los Angeles": {
+        "2022": 1457,
+        "2023": 1429,
+        "2024": 694
+      },
+      "New York": {
+        "2022": 1898,
+        "2023": 1994,
+        "2024": 944
+      }
+    },
+    "months_covered_by_city": {
+      "Chicago": 30,
+      "Houston": 30,
+      "Los Angeles": 30,
+      "New York": 30
+    },
+    "in_progress_count": 207,
+    "in_progress_by_year": {
+      "2022": 87,
+      "2023": 74,
+      "2024": 46
+    },
+    "refund_failed_amount_vs_fare": {
+      "failed": {
+        "amount": 37.892,
+        "total_fare": 37.892,
+        "distance_km": 18.835
+      },
+      "refunded": {
+        "amount": 38.724,
+        "total_fare": 38.724,
+        "distance_km": 19.245
+      },
+      "success": {
+        "amount": 35.866,
+        "total_fare": 35.866,
+        "distance_km": 17.991
+      }
+    },
+    "lost_revenue_failed_refunded_by_city": {
+      "Chicago": 3809.21,
+      "Houston": 4676.07,
+      "Los Angeles": 4728.49,
+      "New York": 4638.57
+    },
+    "zero_collected_share": 0.02781244428596898,
+    "rank_gross": [
+      "Houston",
+      "Los Angeles",
+      "New York",
+      "Chicago"
+    ],
+    "rank_collected": [
+      "Houston",
+      "Los Angeles",
+      "New York",
+      "Chicago"
+    ],
+    "per_trip_by_city_zone": {
+      "Chicago": {
+        "airport": 48.32,
+        "commercial": 21.45,
+        "residential": 25.0,
+        "transit_hub": 20.82
+      },
+      "Houston": {
+        "airport": 58.32,
+        "commercial": 34.95,
+        "residential": 42.09,
+        "transit_hub": 31.22
+      },
+      "Los Angeles": {
+        "airport": 46.75,
+        "commercial": 37.5,
+        "residential": 46.76,
+        "transit_hub": 36.37
+      },
+      "New York": {
+        "airport": 44.87,
+        "commercial": 21.14,
+        "residential": 27.45,
+        "transit_hub": 19.77
+      }
+    },
+    "n_by_city_zone": {
+      "Chicago": {
+        "airport": 823,
+        "commercial": 1192,
+        "residential": 1553,
+        "transit_hub": 411
+      },
+      "Houston": {
+        "airport": 879,
+        "commercial": 1802,
+        "residential": 1327,
+        "transit_hub": 424
+      },
+      "Los Angeles": {
+        "airport": 349,
+        "commercial": 1090,
+        "residential": 1793,
+        "transit_hub": 348
+      },
+      "New York": {
+        "airport": 981,
+        "commercial": 1465,
+        "residential": 1922,
+        "transit_hub": 468
+      }
+    },
+    "distance_by_city_zone": {
+      "Chicago": {
+        "airport": 25.2,
+        "commercial": 10.15,
+        "residential": 12.64,
+        "transit_hub": 10.14
+      },
+      "Houston": {
+        "airport": 33.25,
+        "commercial": 18.21,
+        "residential": 22.46,
+        "transit_hub": 15.96
+      },
+      "Los Angeles": {
+        "airport": 25.43,
+        "commercial": 19.5,
+        "residential": 24.61,
+        "transit_hub": 19.33
+      },
+      "New York": {
+        "airport": 22.68,
+        "commercial": 9.92,
+        "residential": 13.56,
+        "transit_hub": 8.8
+      }
+    },
+    "per_trip_by_city_distance_bin": {
+      "(0, 5]": {
+        "Chicago": 8.59,
+        "Houston": 9.57,
+        "Los Angeles": 8.93,
+        "New York": 8.55
+      },
+      "(5, 10]": {
+        "Chicago": 16.08,
+        "Houston": 16.74,
+        "Los Angeles": 17.12,
+        "New York": 16.89
+      },
+      "(10, 15]": {
+        "Chicago": 24.5,
+        "Houston": 25.33,
+        "Los Angeles": 25.44,
+        "New York": 25.59
+      },
+      "(15, 20]": {
+        "Chicago": 36.06,
+        "Houston": 36.17,
+        "Los Angeles": 34.45,
+        "New York": 36.07
+      },
+      "(20, 30]": {
+        "Chicago": 45.91,
+        "Houston": 46.36,
+        "Los Angeles": 46.51,
+        "New York": 46.24
+      },
+      "(30, 40]": {
+        "Chicago": 60.22,
+        "Houston": 61.67,
+        "Los Angeles": 62.32,
+        "New York": 56.4
+      },
+      "(40, 70]": {
+        "Chicago": 69.89,
+        "Houston": 78.44,
+        "Los Angeles": 77.77,
+        "New York": NaN
+      }
+    },
+    "min_per_km_by_city": {
+      "Chicago": 1.7926,
+      "Houston": 1.5552,
+      "Los Angeles": 1.7661,
+      "New York": 1.941
+    },
+    "collected_by_city_year": {
+      "Chicago": {
+        "2022": 44456.2,
+        "2023": 45150.86,
+        "2024": 23101.75
+      },
+      "Houston": {
+        "2022": 74711.78,
+        "2023": 71979.71,
+        "2024": 36651.82
+      },
+      "Los Angeles": {
+        "2022": 60218.05,
+        "2023": 62513.98,
+        "2024": 30953.66
+      },
+      "New York": {
+        "2022": 53866.33,
+        "2023": 56076.26,
+        "2024": 27057.18
+      }
+    },
+    "tables": [
+      "locations",
+      "trips",
+      "payments",
+      "reviews",
+      "cancellations",
+      "drivers",
+      "riders",
+      "users"
+    ]
+  },
+  "hand_checks": {
+    "houston_avg": 41.36807536101083,
+    "model_A_houston_coef_equals_mean_diff": 13.042161814893717,
+    "model_A_const_equals_chicago_mean": 28.325913546117114
+  }
+}
