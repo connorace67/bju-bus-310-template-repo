@@ -1,0 +1,35 @@
+city,band_start_km,distance_band_km,completed_trips,avg_collected_per_trip
+Chicago,0,0-5,1002,8.5918
+Chicago,5,5-10,808,16.0521
+Chicago,10,10-15,400,24.4481
+Chicago,15,15-20,486,36.0798
+Chicago,20,20-25,563,44.0714
+Chicago,25,25-30,387,48.5846
+Chicago,30,30-35,248,57.5696
+Chicago,35,35-40,66,69.6921
+Chicago,40,40+,19,69.6995
+Houston,0,0-5,335,9.565
+Houston,5,5-10,795,16.7351
+Houston,10,10-15,431,25.2861
+Houston,15,15-20,397,36.0431
+Houston,20,20-25,643,43.3957
+Houston,25,25-30,541,49.8606
+Houston,30,30-35,451,56.8511
+Houston,35,35-40,411,67.0
+Houston,40,40+,428,78.4402
+Los Angeles,0,0-5,114,8.9299
+Los Angeles,5,5-10,262,17.1079
+Los Angeles,10,10-15,378,25.4225
+Los Angeles,15,15-20,680,34.4564
+Los Angeles,20,20-25,873,43.5599
+Los Angeles,25,25-30,499,51.6216
+Los Angeles,30,30-35,331,58.8637
+Los Angeles,35,35-40,241,67.0727
+Los Angeles,40,40+,202,77.7721
+New York,0,0-5,1066,8.5392
+New York,5,5-10,912,16.8558
+New York,10,10-15,569,25.5223
+New York,15,15-20,904,36.0403
+New York,20,20-25,870,44.8391
+New York,25,25-30,380,49.425
+New York,30,30-35,135,56.5212

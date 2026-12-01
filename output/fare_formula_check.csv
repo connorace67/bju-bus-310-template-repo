@@ -1,0 +1,5 @@
+city,n_trips,base_fare_mismatches,max_base_fare_error,total_fare_mismatches,max_total_fare_error
+Chicago,4693,0,0.005,0,0.005
+Houston,5329,0,0.005,0,0.005
+Los Angeles,4284,0,0.005,0,0.005
+New York,5694,0,0.005,0,0.005

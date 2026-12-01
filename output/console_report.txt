@@ -1,0 +1,185 @@
+==============================================================================
+  BUS 310 | RIDESHARE: WHICH CITY EARNS THE MOST, AND WHY?
+  Database (read-only): /mnt/user-data/uploads/b9d563b9-rideshare.db
+  Alpha = 0.05   |   all statistics hand-coded in analysis/stats_by_hand.py
+==============================================================================
+
+==============================================================================
+  SECTION 0a | POPULATION & DATA-QUALITY CHECKS   (sql/01, 06, 07, 08)
+==============================================================================
+  Trips by status: completed = 16,827, cancelled = 2,966, in_progress = 207
+  Completed trips with exactly one payment row: 16,827 of 16,827 (missing: 0)
+  Payment outcomes on completed trips:
+     success   16,359   billed $  586,737.58   amount != total_fare: 0
+     failed       325   billed $   12,314.85   amount != total_fare: 0
+     refunded     143   billed $    5,537.49   amount != total_fare: 0
+  Cancelled trips = 2,966; cancellation rows = 2,966
+  Pickups without a location: 0; cross-city trips: 0; cities: 4
+  Requests span 2022-01-01 to 2024-06-29
+
+  Fare formula check  (base = 2.50 + 1.10*km + 0.20*min;  total = base * surge)
+         City  Trips  Base mismatches  Total mismatches  Max error $
+  -----------  -----  ---------------  ----------------  -----------
+      Chicago  4,693                0                 0        0.005
+      Houston  5,329                0                 0        0.005
+  Los Angeles  4,284                0                 0        0.005
+     New York  5,694                0                 0        0.005
+  -> 20,000 trips checked, 0 mismatches, max error $0.005 (rounding). ONE price list for all four cities.
+
+  Route check: correlation between distance_km and straight-line pickup->dropoff distance = r 0.942  (n = 20,000)
+  -> distance_km behaves like the up-front route estimate, so it is a fair predictor.
+
+  Drivers per city (supply behind trip volume)
+         City  Registered  Active (served trips)  Completed trips  Trips / active driver  Trips / registered
+  -----------  ----------  ---------------------  ---------------  ---------------------  ------------------
+     New York         109                     98            4,836                   49.4                44.4
+      Houston         110                     94            4,432                   47.1                40.3
+      Chicago          91                     81            3,979                   49.1                43.7
+  Los Angeles          90                     78            3,580                   45.9                39.8
+  Drivers working in more than one city: 0.  r(active drivers, completed trips) across the 4 cities = 0.973
+
+  >> What this section did: confirmed the population (16,827 completed trips, 1 payment each), proved all cities use the same fare formula, validated distance_km as a route estimate, and showed trip volume tracks the number of drivers in each city.
+
+==============================================================================
+  SECTION 0b | REVENUE BY CITY & GAP DECOMPOSITION   (sql/02_city_revenue.sql)
+==============================================================================
+         City  Completed trips  Collected $  Share  Avg $/trip  Avg km  Avg surge
+  -----------  ---------------  -----------  -----  ----------  ------  ---------
+      Houston            4,432   183,343.31  31.2%       41.37   22.25      1.250
+  Los Angeles            3,580   153,685.69  26.2%       42.93   22.62      1.253
+     New York            4,836   136,999.77  23.3%       28.33   13.85      1.271
+      Chicago            3,979   112,708.81  19.2%       28.33   14.23      1.258
+  TOTAL: 16,827 trips, $586,737.58 collected ($34.87 per trip)
+
+  Gap decomposition vs. Houston (top city), midpoint method
+         City  Revenue gap $  Volume effect $  Per-trip effect $  Volume share  Per-trip share
+  -----------  -------------  ---------------  -----------------  ------------  --------------
+  Los Angeles     -29,657.62       -35,910.54           6,252.92          121%            -21%
+     New York     -46,343.54        14,078.84         -60,422.38          -30%            130%
+      Chicago     -70,634.50       -15,785.69         -54,848.81           22%             78%
+  Sum over the 3 cities: gap $-146,635.66 = volume $-37,617.39 + per-trip $-109,018.27  (max rounding residual 1.5e-11)
+  Note: shares above 100% or below 0% mean the two effects pull in opposite directions (e.g. New York has MORE trips but far less $ per trip).
+
+  Same split vs. the average city (4,206.75 trips x $34.87 = $146,684.39):
+         City  Gap vs avg $  Volume effect $  Per-trip effect $
+  -----------  ------------  ---------------  -----------------
+      Houston     36,658.92         8,586.18          28,072.74
+  Los Angeles      7,001.30       -24,379.88          31,381.17
+     New York     -9,684.62        19,883.66         -29,568.29
+      Chicago    -33,975.58        -7,196.30         -26,779.29
+
+  >> What this section did: ranked cities by collected revenue (Houston is #1) and split every gap exactly into 'more/fewer trips' and 'more/less $ per trip' using midpoint weights.
+
+==============================================================================
+  SECTION 1 | PREDICTIVE MODEL: LINEAR REGRESSION BY HAND   (sql/03)
+==============================================================================
+  Target: collected_revenue ($).  n = 16,827 completed trips.  Baseline city = Chicago.
+  Leakage guard: total_fare, base_fare, duration_mins, started_at, completed_at and payment status are NOT predictors.
+
+  Model A: city only
+  n = 16,827   R^2 = 0.0664   adj R^2 = 0.0663   RMSE = $25.797   F = 399.1 (p < 0.0001)
+              Term     Coef      SE      t         p  HC3 SE     HC3 p  95% CI low  95% CI high
+  ----------------  -------  ------  -----  --------  ------  --------  ----------  -----------
+         intercept  28.3259  0.4090  69.25  < 0.0001  0.3734  < 0.0001      27.524       29.128
+      city_Houston  13.0422  0.5635  23.15  < 0.0001  0.5901  < 0.0001      11.938       14.147
+  city_Los Angeles  14.6031  0.5943  24.57  < 0.0001  0.5872  < 0.0001      13.438       15.768
+     city_New York   0.0032  0.5522   0.01    0.9953  0.4860    0.9947      -1.079        1.086
+
+  Model B: city + distance_km + surge_multiplier
+  n = 16,827   R^2 = 0.8106   adj R^2 = 0.8106   RMSE = $11.618   F = 14,402.8 (p < 0.0001)
+              Term      Coef      SE       t         p  HC3 SE     HC3 p  95% CI low  95% CI high
+  ----------------  --------  ------  ------  --------  ------  --------  ----------  -----------
+         intercept  -30.2759  0.3059  -98.96  < 0.0001  0.4762  < 0.0001     -30.876      -29.676
+      city_Houston   -0.2283  0.2627   -0.87    0.3849  0.2522    0.3654      -0.743        0.287
+  city_Los Angeles    0.6261  0.2770    2.26    0.0238  0.2709    0.0208       0.083        1.169
+     city_New York    0.3172  0.2487    1.28    0.2023  0.2285    0.1651      -0.170        0.805
+       distance_km    1.6854  0.0085  198.92  < 0.0001  0.0117  < 0.0001       1.669        1.702
+  surge_multiplier   27.5037  0.1687  162.99  < 0.0001  0.3470  < 0.0001      27.173       27.834
+
+  Model C: Model B + distance_km x surge (interaction)
+  n = 16,827   R^2 = 0.9026   adj R^2 = 0.9025   RMSE = $8.335   F = 25,965.6 (p < 0.0001)
+              Term     Coef      SE       t         p  HC3 SE     HC3 p  95% CI low  95% CI high
+  ----------------  -------  ------  ------  --------  ------  --------  ----------  -----------
+         intercept  -0.3046  0.3237   -0.94    0.3468  0.3002    0.3103      -0.939        0.330
+      city_Houston  -0.1720  0.1885   -0.91    0.3615  0.1827    0.3465      -0.541        0.197
+  city_Los Angeles   0.7667  0.1987    3.86    0.0001  0.2097    0.0003       0.377        1.156
+     city_New York   0.4909  0.1785    2.75    0.0060  0.1659    0.0031       0.141        0.841
+       distance_km   0.0168  0.0146    1.15    0.2485  0.0225    0.4540      -0.012        0.045
+  surge_multiplier   3.7434  0.2241   16.70  < 0.0001  0.2375  < 0.0001       3.304        4.183
+  distance_x_surge   1.3205  0.0105  125.95  < 0.0001  0.0198  < 0.0001       1.300        1.341
+
+  Nested F-test A -> B: F(2, 16,821) = 33,055.9, p < 0.0001
+  Nested F-test B -> C: F(1, 16,820) = 15,864.6, p < 0.0001
+
+  City coefficient ($/trip vs Chicago):  A  ->  B  ->  C
+     Houston        +13.04 (p < 0.0001)  ->   -0.23 (p 0.3849, HC3 p 0.3654)  ->   -0.17 (HC3 p 0.3465)
+     Los Angeles    +14.60 (p < 0.0001)  ->   +0.63 (p 0.0238, HC3 p 0.0208)  ->   +0.77 (HC3 p 0.0003)
+     New York        +0.00 (p 0.9953)  ->   +0.32 (p 0.2023, HC3 p 0.1651)  ->   +0.49 (HC3 p 0.0031)
+
+  Hold-out test (80/20 random split, seed 42): train n = 13,462, test n = 3,365
+     Naive (predict train mean)  test RMSE = $27.364
+     Model A  train R^2 = 0.0662   test R^2 = 0.0659   test RMSE = $26.433   test MAE = $18.593
+     Model B  train R^2 = 0.8098   test R^2 = 0.8135   test RMSE = $11.811   test MAE = $6.711
+     Model C  train R^2 = 0.9016   test R^2 = 0.9060   test RMSE = $8.384   test MAE = $3.384
+  -> Final predictive model: Model C (best out-of-sample accuracy).
+
+  >> What this section did: fitted three OLS models with the normal equations; city-only Model A shows big city gaps, but once trip distance and surge are added (B, C) those gaps nearly vanish - and Model C predicts unseen trips best.
+
+==============================================================================
+  SECTION 2 | CHI-SQUARE: CITY x PAYMENT FAILURE   (sql/04)
+==============================================================================
+  H0: payment failure (failed or refunded) is independent of city.
+  Observed (Expected):
+  City                            Success           Failed/refunded
+  Chicago               3,862 ( 3,868.33)           117 (   110.67)
+  Houston               4,321 ( 4,308.74)           111 (   123.26)
+  Los Angeles           3,475 ( 3,480.43)           105 (    99.57)
+  New York              4,701 ( 4,701.50)           135 (   134.50)
+
+  chi^2 = 1.9348   df = 3   p = 0.5860   Cramer's V = 0.0107   min expected = 99.57
+  Decision at alpha = 0.05: FAIL TO REJECT H0
+
+  >> What this section did: built a 4x2 table of payment outcomes, computed expected counts and the chi-square statistic by hand, and got the p-value from the incomplete gamma function.
+
+==============================================================================
+  SECTION 3 | CHI-SQUARE: CITY x CANCELLATION   (sql/05)
+==============================================================================
+  H0: cancellation is independent of city (completed + cancelled trips).
+  Observed (Expected):
+  City                          Completed                 Cancelled
+  Chicago               3,979 ( 3,947.24)           664 (   695.76)
+  Houston               4,432 ( 4,473.48)           830 (   788.52)
+  Los Angeles           3,580 ( 3,604.63)           660 (   635.37)
+  New York              4,836 ( 4,801.64)           812 (   846.36)
+
+  chi^2 = 7.0362   df = 3   p = 0.0708   Cramer's V = 0.0189   min expected = 635.37
+  Decision at alpha = 0.05: FAIL TO REJECT H0
+
+  >> What this section did: repeated the hand-coded chi-square test for cancellations; in_progress trips were left out because they have no outcome yet.
+
+==============================================================================
+  EXECUTIVE SUMMARY  (effect sizes first - this is the full population)
+==============================================================================
+  1. Houston collects the most: $183,343 (31.2% of all collected revenue), $29,658 ahead of Los Angeles.
+  2. Of the combined $146,636 shortfall of the other three cities vs Houston, $109,018 (74%) is LOWER $ PER TRIP and $37,617 (26%) is FEWER TRIPS.
+  3. Per-trip differences are about trip LENGTH, not price: all cities use one fare formula (0 mismatches); Houston/LA trips average ~22 km vs ~14 km in Chicago/NY.
+  4. Regression: city alone explains R^2 = 0.066; adding distance & surge gives R^2 = 0.811 (B) and 0.903 (C). Each km adds $1.69 (Model B); city premiums shrink from ~$13-15 to under $1.
+  5. Final Model C on unseen trips: test R^2 = 0.906, RMSE = $8.38 (vs $27.36 for a naive guess).
+  6. Payment failure vs city: Cramer's V = 0.011, p = 0.586; cancellation vs city: V = 0.019, p = 0.071. Both NOT significant at 0.05 and negligible in size - leakage and cancellations do not explain the revenue gap.
+  7. Volume follows supply: completed trips track active drivers per city (r = 0.973; ~46-49 trips per active driver everywhere).
+  Note: the data is the full population of trips, so p-values describe chance variation in a process; the $ effects, R^2 and Cramer's V are the headline.
+
+==============================================================================
+  WRITING OUTPUTS
+==============================================================================
+  Tables + results.json written to /home/claude/bus310/output
+  chart: /home/claude/bus310/output/charts/01_revenue_by_city.png
+  chart: /home/claude/bus310/output/charts/02_gap_decomposition.png
+  chart: /home/claude/bus310/output/charts/03_distance_vs_revenue_per_trip.png
+  chart: /home/claude/bus310/output/charts/04_city_coefficients_by_model.png
+  chart: /home/claude/bus310/output/charts/05_predicted_vs_actual_test.png
+  chart: /home/claude/bus310/output/charts/06_failure_and_cancellation_rates.png
+  chart: /home/claude/bus310/output/charts/07_residuals_model_b_vs_c.png
+  chart: /home/claude/bus310/output/charts/08_revenue_by_distance_band.png
+
+  >> What this section did: saved every number (JSON + CSV) and every chart so slides and the write-up can be rebuilt from one command.
