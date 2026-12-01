@@ -1,0 +1,6 @@
+# Never commit the database (contains personal data)
+*.db
+*.sqlite
+__pycache__/
+*.pyc
+.DS_Store
