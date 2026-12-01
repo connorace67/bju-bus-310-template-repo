@@ -57,7 +57,7 @@
 
 ## Pipeline (the GitHub equivalent of a KNIME workflow)
 
-The course uses KNIME workflows. This project builds the same node-by-node workflow as numbered SQL files and Python steps, so every step can be read, re-run and checked on GitHub.
+The course uses KNIME workflows; the instructor approved GitHub + Python as the substitute for this project. This project builds the same node-by-node workflow as numbered SQL files and Python steps, so every step can be read, re-run and checked on GitHub.
 
 ```mermaid
 flowchart LR
