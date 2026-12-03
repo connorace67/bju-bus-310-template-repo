@@ -1,0 +1,5 @@
+city,registered_drivers,flagged_active,active_drivers,completed_trips,trips_per_active_driver,trips_per_registered_driver
+New York,109,98,98,4836,49.35,44.37
+Houston,110,94,94,4432,47.15,40.29
+Chicago,91,81,81,3979,49.12,43.73
+Los Angeles,90,78,78,3580,45.9,39.78
