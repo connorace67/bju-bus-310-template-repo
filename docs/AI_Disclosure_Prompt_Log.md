@@ -75,3 +75,6 @@ All three match. It also compares the database with the course reference sheet: 
 
 **Prompt 19:** "we are allowed"
 **What Claude did:** Recorded that the instructor approved GitHub + Python in place of KNIME, and added that note to the README's pipeline section.
+
+**Prompt 20:** "yeah lets do both" (a slide deck and presenting from the GitHub repo)
+**What Claude did:** Built a 12-slide deck from the talking-points slide outline. It uses the analysis charts, carries the speaker script in each slide's notes, and includes no new numbers. Previewed the densest slides to check that everything fits. Added a Presentation section near the top of the README that links the deck and the speaker script.

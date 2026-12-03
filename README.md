@@ -23,6 +23,14 @@
 
 ---
 
+## Presentation
+
+- **Slide deck (12 slides, speaker notes included):** [Which City Drives RideShare Revenue, and Why?](https://claude.ai/artifact/8bHxQ72D7DkSDFHVjSGWUL)
+- **Speaker script, run of show and Q&A prep:** [`docs/presentation_talking_points.md`](docs/presentation_talking_points.md)
+- To present from this repo instead, follow the README top to bottom: the answer, then the charts, the pipeline, the results and the rubric map.
+
+---
+
 ## Contents
 
 1. [Central question](#central-question)
