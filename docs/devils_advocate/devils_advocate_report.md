@@ -1,8 +1,8 @@
 # Devil's Advocate Report: BUS 310 RideShare City Revenue Analysis
 
 **Role:** independent outside check, done before seeing the main analysis.
-**Data:** `/mnt/user-data/uploads/b9d563b9-rideshare.db`, opened read-only (`file:...?mode=ro`).
-**Code:** `/home/claude/da_work/da_recompute.py` (run with `python3 -I`). **Numbers:** `/home/claude/da_work/da_numbers.json`.
+**Data:** the course `rideshare.db` (now at the repo root; byte-identical to the copy reviewed), opened read-only (`file:...?mode=ro`).
+**Code:** [`da_recompute.py`](da_recompute.py) (run with `python3 -I`). **Numbers:** [`da_numbers.json`](da_numbers.json).
 **Tools:** numpy `lstsq` with hand-coded classical and HC3 standard errors (statsmodels is not installed here), coefficients cross-checked with scikit-learn, and `scipy.stats.chi2_contingency` cross-checked against a hand-computed chi-square.
 
 ---
