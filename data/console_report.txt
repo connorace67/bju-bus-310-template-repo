@@ -1,11 +1,40 @@
 ==============================================================================
   BUS 310 | RIDESHARE: WHICH CITY EARNS THE MOST, AND WHY?
-  Database (read-only): /mnt/user-data/uploads/b9d563b9-rideshare.db
+  Database (read-only): rideshare.db
   Alpha = 0.05   |   all statistics hand-coded in analysis/stats_by_hand.py
 ==============================================================================
 
 ==============================================================================
-  SECTION 0a | POPULATION & DATA-QUALITY CHECKS   (sql/01, 06, 07, 08)
+  BASELINE CHECK | AGENTS.md: 16,827 trips, mean fare $35.93, SD $26.44   (queries/00)
+==============================================================================
+  [PASS] Completed trips                target    16,827   reproduced 16,827
+  [PASS] Mean fare (trips.total_fare)   target    $35.93   reproduced $35.9298
+  [PASS] SD of fare (sample, n-1)       target    $26.44   reproduced $26.4414
+
+  Bridge to this project's metric (collected revenue):
+     billed $604,589.92  -  failed/refunded $17,852.34 (failed $12,314.85 + refunded $5,537.49)
+     = collected $586,737.58  ->  $34.87 per trip (vs $35.93 billed per trip)
+
+  BASELINE REPRODUCED - PASS
+
+  >> What this section did: pulled the fare of every completed trip, computed n, the mean and the sample SD in Python, and matched the instructor's baseline before any new work; then showed why billed $35.93/trip becomes collected $34.87/trip.
+
+==============================================================================
+  ROW FLOW | n before -> n after (dropped k) for every filter and join   (queries/09)
+==============================================================================
+  Revenue population (queries/02, 03, 04, 06, 07)
+  trips -> status = 'completed'                         20,000 ->  16,827  (dropped 3,173)   [dropped: cancelled 2,966, in_progress 207]
+  INNER JOIN locations (pickup city)                    16,827 ->  16,827  (dropped 0)
+  INNER JOIN payments (one row per trip)                16,827 ->  16,827  (dropped 0)
+  drop rows with NULL city/distance/surge/amount        16,827 ->  16,827  (dropped 0)
+  Cancellation population (queries/05)
+  trips -> status IN ('completed','cancelled')          20,000 ->  19,793  (dropped 207)   [dropped: in_progress 207 (no outcome yet)]
+  INNER JOIN locations (pickup city)                    19,793 ->  19,793  (dropped 0)
+
+  >> What this section did: counted the rows left after each filter and join, so every dataset's n and every dropped row is accounted for (the train/test split is added in Section 1).
+
+==============================================================================
+  SECTION 0a | POPULATION & DATA-QUALITY CHECKS   (queries/01, 06, 07, 08)
 ==============================================================================
   Trips by status: completed = 16,827, cancelled = 2,966, in_progress = 207
   Completed trips with exactly one payment row: 16,827 of 16,827 (missing: 0)
@@ -41,7 +70,7 @@
   >> What this section did: confirmed the population (16,827 completed trips, 1 payment each), proved all cities use the same fare formula, validated distance_km as a route estimate, and showed trip volume tracks the number of drivers in each city.
 
 ==============================================================================
-  SECTION 0b | REVENUE BY CITY & GAP DECOMPOSITION   (sql/02_city_revenue.sql)
+  SECTION 0b | REVENUE BY CITY & GAP DECOMPOSITION   (queries/02_city_revenue.sql)
 ==============================================================================
          City  Completed trips  Collected $  Share  Avg $/trip  Avg km  Avg surge
   -----------  ---------------  -----------  -----  ----------  ------  ---------
@@ -71,7 +100,7 @@
   >> What this section did: ranked cities by collected revenue (Houston is #1) and split every gap exactly into 'more/fewer trips' and 'more/less $ per trip' using midpoint weights.
 
 ==============================================================================
-  SECTION 1 | PREDICTIVE MODEL: LINEAR REGRESSION BY HAND   (sql/03)
+  SECTION 1 | PREDICTIVE MODEL: LINEAR REGRESSION BY HAND   (queries/03)
 ==============================================================================
   Target: collected_revenue ($).  n = 16,827 completed trips.  Baseline city = Chicago.
   Leakage guard: total_fare, base_fare, duration_mins, started_at, completed_at and payment status are NOT predictors.
@@ -116,6 +145,9 @@
      Los Angeles    +14.60 (p < 0.0001)  ->   +0.63 (p 0.0238, HC3 p 0.0208)  ->   +0.77 (HC3 p 0.0003)
      New York        +0.00 (p 0.9953)  ->   +0.32 (p 0.2023, HC3 p 0.1651)  ->   +0.49 (HC3 p 0.0031)
 
+  Row flow for the split:
+  80/20 random split (seed 42): train + test            16,827 ->  16,827  (dropped 0)   [train 13,462 / test 3,365]
+
   Hold-out test (80/20 random split, seed 42): train n = 13,462, test n = 3,365
      Naive (predict train mean)  test RMSE = $27.364
      Model A  train R^2 = 0.0662   test R^2 = 0.0659   test RMSE = $26.433   test MAE = $18.593
@@ -126,7 +158,7 @@
   >> What this section did: fitted three OLS models with the normal equations; city-only Model A shows big city gaps, but once trip distance and surge are added (B, C) those gaps nearly vanish - and Model C predicts unseen trips best.
 
 ==============================================================================
-  SECTION 2 | CHI-SQUARE: CITY x PAYMENT FAILURE   (sql/04)
+  SECTION 2 | CHI-SQUARE: CITY x PAYMENT FAILURE   (queries/04)
 ==============================================================================
   H0: payment failure (failed or refunded) is independent of city.
   Observed (Expected):
@@ -142,7 +174,7 @@
   >> What this section did: built a 4x2 table of payment outcomes, computed expected counts and the chi-square statistic by hand, and got the p-value from the incomplete gamma function.
 
 ==============================================================================
-  SECTION 3 | CHI-SQUARE: CITY x CANCELLATION   (sql/05)
+  SECTION 3 | CHI-SQUARE: CITY x CANCELLATION   (queries/05)
 ==============================================================================
   H0: cancellation is independent of city (completed + cancelled trips).
   Observed (Expected):
@@ -156,6 +188,28 @@
   Decision at alpha = 0.05: FAIL TO REJECT H0
 
   >> What this section did: repeated the hand-coded chi-square test for cancellations; in_progress trips were left out because they have no outcome yet.
+
+==============================================================================
+  ROW FLOW | consistency with the datasets each section actually used
+==============================================================================
+  [OK] Revenue by city (queries/02)             n used = 16,827   row flow = 16,827
+  [OK] Regression dataset (queries/03)          n used = 16,827   row flow = 16,827
+  [OK] Payment chi-square (queries/04)          n used = 16,827   row flow = 16,827
+  [OK] Cancellation chi-square (queries/05)     n used = 19,793   row flow = 19,793
+  [OK] Train + test (Section 1)                 n used = 16,827   row flow = 16,827
+
+  Full row-flow table (saved to data/row_flow.csv):
+                  Dataset                                            Step  n before  n after  Dropped
+  -----------------------  ----------------------------------------------  --------  -------  -------
+          completed trips                   trips -> status = 'completed'    20,000   16,827    3,173
+          completed trips              INNER JOIN locations (pickup city)    16,827   16,827        0
+          completed trips          INNER JOIN payments (one row per trip)    16,827   16,827        0
+       regression dataset  drop rows with NULL city/distance/surge/amount    16,827   16,827        0
+  cancellation chi-square    trips -> status IN ('completed','cancelled')    20,000   19,793      207
+  cancellation chi-square              INNER JOIN locations (pickup city)    19,793   19,793        0
+       regression dataset      80/20 random split (seed 42): train + test    16,827   16,827        0
+
+  >> What this section did: checked that every section used exactly the rows the filter/join log says, so no row was silently lost or duplicated.
 
 ==============================================================================
   EXECUTIVE SUMMARY  (effect sizes first - this is the full population)
@@ -172,14 +226,14 @@
 ==============================================================================
   WRITING OUTPUTS
 ==============================================================================
-  Tables + results.json written to /home/claude/bus310/output
-  chart: /home/claude/bus310/output/charts/01_revenue_by_city.png
-  chart: /home/claude/bus310/output/charts/02_gap_decomposition.png
-  chart: /home/claude/bus310/output/charts/03_distance_vs_revenue_per_trip.png
-  chart: /home/claude/bus310/output/charts/04_city_coefficients_by_model.png
-  chart: /home/claude/bus310/output/charts/05_predicted_vs_actual_test.png
-  chart: /home/claude/bus310/output/charts/06_failure_and_cancellation_rates.png
-  chart: /home/claude/bus310/output/charts/07_residuals_model_b_vs_c.png
-  chart: /home/claude/bus310/output/charts/08_revenue_by_distance_band.png
+  Tables + results.json written to data
+  chart: data/charts/01_revenue_by_city.png
+  chart: data/charts/02_gap_decomposition.png
+  chart: data/charts/03_distance_vs_revenue_per_trip.png
+  chart: data/charts/04_city_coefficients_by_model.png
+  chart: data/charts/05_predicted_vs_actual_test.png
+  chart: data/charts/06_failure_and_cancellation_rates.png
+  chart: data/charts/07_residuals_model_b_vs_c.png
+  chart: data/charts/08_revenue_by_distance_band.png
 
   >> What this section did: saved every number (JSON + CSV) and every chart so slides and the write-up can be rebuilt from one command.

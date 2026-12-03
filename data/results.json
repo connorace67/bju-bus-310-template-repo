@@ -1,4 +1,47 @@
 {
+  "instructor_baseline": {
+    "target": {
+      "n": 16827,
+      "mean_fare": 35.93,
+      "sd_fare": 26.44
+    },
+    "reproduced": {
+      "n": 16827,
+      "mean_fare": 35.929750995424016,
+      "sd_fare": 26.441414127846357
+    },
+    "checks": [
+      {
+        "check": "Completed trips",
+        "target": 16827,
+        "reproduced": 16827,
+        "result": "PASS"
+      },
+      {
+        "check": "Mean fare (trips.total_fare)",
+        "target": 35.93,
+        "reproduced": 35.929750995424016,
+        "result": "PASS"
+      },
+      {
+        "check": "SD of fare (sample, n-1)",
+        "target": 26.44,
+        "reproduced": 26.441414127846357,
+        "result": "PASS"
+      }
+    ],
+    "all_pass": true,
+    "billed_to_collected": {
+      "completed_trips": 16827,
+      "billed": 604589.92,
+      "failed": 12314.85,
+      "refunded": 5537.49,
+      "failed_or_refunded": 17852.34,
+      "collected": 586737.58,
+      "billed_per_trip": 35.92975099542402,
+      "collected_per_trip": 34.868816782551846
+    }
+  },
   "population_checks": {
     "trip_status_counts": [
       {
@@ -1154,6 +1197,64 @@
         0.134859607362883,
         0.15316005325235965
       ]
+    }
+  ],
+  "row_flow": [
+    {
+      "dataset": "completed trips",
+      "step": "trips -> status = 'completed'",
+      "n_before": 20000,
+      "n_after": 16827,
+      "dropped": 3173,
+      "note": "dropped: cancelled 2,966, in_progress 207"
+    },
+    {
+      "dataset": "completed trips",
+      "step": "INNER JOIN locations (pickup city)",
+      "n_before": 16827,
+      "n_after": 16827,
+      "dropped": 0,
+      "note": ""
+    },
+    {
+      "dataset": "completed trips",
+      "step": "INNER JOIN payments (one row per trip)",
+      "n_before": 16827,
+      "n_after": 16827,
+      "dropped": 0,
+      "note": ""
+    },
+    {
+      "dataset": "regression dataset",
+      "step": "drop rows with NULL city/distance/surge/amount",
+      "n_before": 16827,
+      "n_after": 16827,
+      "dropped": 0,
+      "note": ""
+    },
+    {
+      "dataset": "cancellation chi-square",
+      "step": "trips -> status IN ('completed','cancelled')",
+      "n_before": 20000,
+      "n_after": 19793,
+      "dropped": 207,
+      "note": "dropped: in_progress 207 (no outcome yet)"
+    },
+    {
+      "dataset": "cancellation chi-square",
+      "step": "INNER JOIN locations (pickup city)",
+      "n_before": 19793,
+      "n_after": 19793,
+      "dropped": 0,
+      "note": ""
+    },
+    {
+      "dataset": "regression dataset",
+      "step": "80/20 random split (seed 42): train + test",
+      "n_before": 16827,
+      "n_after": 16827,
+      "dropped": 0,
+      "note": "train 13,462 / test 3,365"
     }
   ]
 }

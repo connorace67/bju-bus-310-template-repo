@@ -1,0 +1,8 @@
+dataset,step,n_before,n_after,dropped,note
+completed trips,trips -> status = 'completed',20000,16827,3173,"dropped: cancelled 2,966, in_progress 207"
+completed trips,INNER JOIN locations (pickup city),16827,16827,0,
+completed trips,INNER JOIN payments (one row per trip),16827,16827,0,
+regression dataset,drop rows with NULL city/distance/surge/amount,16827,16827,0,
+cancellation chi-square,"trips -> status IN ('completed','cancelled')",20000,19793,207,dropped: in_progress 207 (no outcome yet)
+cancellation chi-square,INNER JOIN locations (pickup city),19793,19793,0,
+regression dataset,80/20 random split (seed 42): train + test,16827,16827,0,"train 13,462 / test 3,365"

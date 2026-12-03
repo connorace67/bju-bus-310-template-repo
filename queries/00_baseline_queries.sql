@@ -7,10 +7,35 @@
 -- saved word for word so the planning numbers can be re-run and compared
 -- with the final analysis. analysis/reconcile_baseline.py runs each block
 -- (split on the "-- name:" markers) and checks it against
--- output/results.json and the course reference sheet.
+-- data/results.json and the course reference sheet.
 --
 -- All queries are read-only SELECTs. Run in any SQLite client.
 -- =====================================================================
+
+-- name: B00_instructor_baseline
+-- AGENTS.md rule: "Before new work, reproduce the baseline: 16,827
+-- completed trips, mean fare $35.93, SD $26.44." This block returns the
+-- raw total_fare of every completed trip (one row each). The count, the
+-- mean and the sample SD are computed in PYTHON (analysis/analysis.py,
+-- section "BASELINE CHECK"), not in SQL.
+SELECT trip_id,
+       total_fare
+FROM   trips
+WHERE  status = 'completed'
+ORDER  BY trip_id;
+
+-- name: B00_billed_to_collected
+-- Bridge from the instructor's billed-fare baseline ($35.93 per trip) to
+-- this project's collected revenue ($34.87 per trip): failed and refunded
+-- payments collect $0. Plain sums only; per-trip averages are done in Python.
+SELECT COUNT(*)                                                       AS completed_trips,
+       ROUND(SUM(p.amount), 2)                                        AS billed,
+       ROUND(SUM(CASE WHEN p.status = 'failed'   THEN p.amount ELSE 0 END), 2) AS failed,
+       ROUND(SUM(CASE WHEN p.status = 'refunded' THEN p.amount ELSE 0 END), 2) AS refunded,
+       ROUND(SUM(CASE WHEN p.status = 'success'  THEN p.amount ELSE 0 END), 2) AS collected
+FROM   trips t
+JOIN   payments p ON p.trip_id = t.trip_id
+WHERE  t.status = 'completed';
 
 -- name: B01_table_row_counts
 -- Session 1, Prompt 1: size of every table (compared with the course reference sheet)

@@ -10,21 +10,25 @@ CENTRAL QUESTION
     completed-trip VOLUME versus average collected revenue PER TRIP?
 
 HOW TO RUN (from the project folder)
-    python -I analysis/analysis.py                       # default DB path
+    python -I analysis/analysis.py                       # default DB: ./rideshare.db
     python -I analysis/analysis.py --db /path/to/rideshare.db
 
 WHAT IT DOES
+    B. BASELINE CHECK (AGENTS.md): 16,827 completed trips, mean fare $35.93,
+       SD $26.44 - reproduced first, before any new work
+    R. ROW FLOW (AGENTS.md): n before -> n after (dropped k) for every
+       filter and join used to build each analysis dataset
     0. Population checks + descriptive table + revenue-gap decomposition
     1. Linear regression (Models A, B, C) fitted by hand + 80/20 test split
     2. Chi-square: city x payment failure        (completed trips)
     3. Chi-square: city x cancellation           (completed + cancelled trips)
-    Every SQL query lives in ../sql/*.sql and is loaded from there, so the
+    Every SQL query lives in ../queries/*.sql and is loaded from there, so the
     SQL a reader re-runs in any SQLite client is exactly what Python ran.
 
 OUTPUTS
-    output/results.json        every number in machine-readable form
-    output/*.csv               tables for slides / spreadsheets
-    output/charts/*.png        presentation charts (200 dpi)
+    data/results.json        every number in machine-readable form
+    data/*.csv               tables for slides / spreadsheets
+    data/charts/*.png        presentation charts (200 dpi)
 
 SAFETY
     The database is opened READ-ONLY (SQLite URI mode=ro plus
@@ -52,11 +56,13 @@ import charts  # noqa: E402
 import stats_by_hand as sbh  # noqa: E402
 
 PROJECT = HERE.parent
-SQL_DIR = PROJECT / "sql"
-DEFAULT_DB = "/mnt/user-data/uploads/b9d563b9-rideshare.db"
+SQL_DIR = PROJECT / "queries"
+DEFAULT_DB = str(PROJECT / "rideshare.db")  # course DB committed at the repo root (read-only)
 ALPHA = 0.05
 SEED = 42
 BASELINE_CITY = "Chicago"
+# AGENTS.md: "reproduce the baseline: 16,827 completed trips, mean fare $35.93, SD $26.44"
+INSTRUCTOR_BASELINE = {"n": 16827, "mean_fare": 35.93, "sd_fare": 26.44}
 WIDTH = 78
 
 
@@ -91,6 +97,12 @@ def print_table(rows: list[dict], cols: list[tuple[str, str, str]]) -> None:
     for r in rows:
         cells = [format(r[k], s) if s else str(r[k]) for k, _, s in cols]
         print("  " + "  ".join(c.rjust(w) for c, w in zip(cells, widths)))
+
+
+def rel(path) -> str:
+    """Show a path relative to the project folder when it is inside it."""
+    p = Path(path).resolve()
+    return str(p.relative_to(PROJECT)) if p.is_relative_to(PROJECT) else str(p)
 
 
 def write_csv(path: Path, rows: list[dict]) -> None:
@@ -131,11 +143,111 @@ def run(conn: sqlite3.Connection, sql: str) -> list[dict]:
     return [dict(r) for r in conn.execute(sql).fetchall()]
 
 
+def run_one(conn: sqlite3.Connection, sql: str) -> int:
+    """Run a query that returns a single count and give back that number."""
+    return int(conn.execute(sql).fetchone()[0])
+
+
+# =============================================================================
+# Row-flow log (AGENTS.md: "After every filter or join, report n and how many
+# rows were dropped.")
+# =============================================================================
+ROW_FLOW: list[dict] = []
+
+
+def report_n(dataset: str, step: str, n_before: int, n_after: int, note: str = "") -> None:
+    """Print and record one filter/join step: n before -> n after (dropped k)."""
+    dropped = n_before - n_after
+    ROW_FLOW.append({"dataset": dataset, "step": step, "n_before": n_before,
+                     "n_after": n_after, "dropped": dropped, "note": note})
+    tail = f"   [{note}]" if note else ""
+    print(f"  {step:<52} {n_before:>7,} -> {n_after:>7,}  (dropped {dropped:,}){tail}")
+
+
+# =============================================================================
+# Section B - instructor baseline (run FIRST, before any new work)
+# =============================================================================
+def section_baseline(conn) -> dict:
+    header("BASELINE CHECK | AGENTS.md: 16,827 trips, mean fare $35.93, SD $26.44"
+           "   (queries/00)")
+    q = load_sql("00_baseline_queries.sql")
+    fares = np.array([r["total_fare"] for r in run(conn, q["B00_instructor_baseline"])], float)
+    n = len(fares)
+    mean = float(fares.sum() / n)                                  # mean, by hand
+    sd = math.sqrt(float(((fares - mean) ** 2).sum()) / (n - 1))   # sample SD (n - 1), by hand
+    got = {"n": n, "mean_fare": mean, "sd_fare": sd}
+    checks = []
+    for key, label, shown in (("n", "Completed trips", f"{n:,}"),
+                              ("mean_fare", "Mean fare (trips.total_fare)", f"${mean:.4f}"),
+                              ("sd_fare", "SD of fare (sample, n-1)", f"${sd:.4f}")):
+        target = INSTRUCTOR_BASELINE[key]
+        ok = (got[key] == target) if key == "n" else (round(got[key], 2) == target)
+        checks.append({"check": label, "target": target, "reproduced": got[key],
+                       "result": "PASS" if ok else "FAIL"})
+        tgt = f"{target:,}" if key == "n" else f"${target:.2f}"
+        print(f"  [{'PASS' if ok else 'FAIL'}] {label:<30} target {tgt:>9}   reproduced {shown}")
+
+    b = run(conn, q["B00_billed_to_collected"])[0]
+    lost = round(b["failed"] + b["refunded"], 2)
+    bridge = {"completed_trips": b["completed_trips"], "billed": b["billed"],
+              "failed": b["failed"], "refunded": b["refunded"], "failed_or_refunded": lost,
+              "collected": b["collected"],
+              "billed_per_trip": b["billed"] / b["completed_trips"],
+              "collected_per_trip": b["collected"] / b["completed_trips"]}
+    print(f"\n  Bridge to this project's metric (collected revenue):")
+    print(f"     billed ${b['billed']:,.2f}  -  failed/refunded ${lost:,.2f} "
+          f"(failed ${b['failed']:,.2f} + refunded ${b['refunded']:,.2f})")
+    print(f"     = collected ${b['collected']:,.2f}  ->  ${bridge['collected_per_trip']:.2f} per trip "
+          f"(vs ${bridge['billed_per_trip']:.2f} billed per trip)")
+    all_ok = all(c["result"] == "PASS" for c in checks)
+    print(f"\n  BASELINE {'REPRODUCED - PASS' if all_ok else 'NOT REPRODUCED - FAIL'}")
+    what_we_did("pulled the fare of every completed trip, computed n, the mean and the sample SD "
+                "in Python, and matched the instructor's baseline before any new work; then "
+                "showed why billed $35.93/trip becomes collected $34.87/trip.")
+    if not all_ok:
+        sys.exit("Instructor baseline not reproduced - stopping before any new work.")
+    return {"instructor_baseline": {"target": INSTRUCTOR_BASELINE, "reproduced": got,
+                                    "checks": checks, "all_pass": all_ok,
+                                    "billed_to_collected": bridge}}
+
+
+# =============================================================================
+# Section R - row flow for every filter and join
+# =============================================================================
+def section_row_flow(conn) -> dict:
+    header("ROW FLOW | n before -> n after (dropped k) for every filter and join"
+           "   (queries/09)")
+    q = load_sql("09_row_flow.sql")
+    c = {name: run_one(conn, sql) for name, sql in q.items() if name != "rf_status_breakdown"}
+    status = {r["status"]: r["n"] for r in run(conn, q["rf_status_breakdown"])}
+    why = ", ".join(f"{k} {v:,}" for k, v in status.items() if k != "completed")
+
+    print("  Revenue population (queries/02, 03, 04, 06, 07)")
+    report_n("completed trips", "trips -> status = 'completed'", c["rf_all_trips"],
+             c["rf_completed"], f"dropped: {why}")
+    report_n("completed trips", "INNER JOIN locations (pickup city)", c["rf_completed"],
+             c["rf_completed_join_locations"])
+    report_n("completed trips", "INNER JOIN payments (one row per trip)",
+             c["rf_completed_join_locations"], c["rf_completed_join_payments"])
+    report_n("regression dataset", "drop rows with NULL city/distance/surge/amount",
+             c["rf_completed_join_payments"], c["rf_regression_non_null"])
+    print("  Cancellation population (queries/05)")
+    report_n("cancellation chi-square", "trips -> status IN ('completed','cancelled')",
+             c["rf_all_trips"], c["rf_cancel_population"],
+             f"dropped: in_progress {status.get('in_progress', 0):,} (no outcome yet)")
+    report_n("cancellation chi-square", "INNER JOIN locations (pickup city)",
+             c["rf_cancel_population"], c["rf_cancel_join_locations"])
+    what_we_did("counted the rows left after each filter and join, so every dataset's n and "
+                "every dropped row is accounted for (the train/test split is added in Section 1).")
+    return {"row_flow_counts": c, "row_flow_status": status}
+
+
+
 # =============================================================================
 # Section 0 - population checks and descriptive statistics
 # =============================================================================
 def section_population(conn) -> dict:
-    header("SECTION 0a | POPULATION & DATA-QUALITY CHECKS   (sql/01, 06, 07, 08)")
+    header("SECTION 0a | POPULATION & DATA-QUALITY CHECKS   (queries/01, 06, 07, 08)")
     q = load_sql("01_population_checks.sql")
     out = {name: run(conn, sql) for name, sql in q.items()}
 
@@ -205,7 +317,7 @@ def section_population(conn) -> dict:
 
 
 def section_descriptive(conn) -> dict:
-    header("SECTION 0b | REVENUE BY CITY & GAP DECOMPOSITION   (sql/02_city_revenue.sql)")
+    header("SECTION 0b | REVENUE BY CITY & GAP DECOMPOSITION   (queries/02_city_revenue.sql)")
     q = load_sql("02_city_revenue.sql")
     city = run(conn, q["city_revenue"])
     bands = run(conn, q["revenue_by_distance_band"])
@@ -323,7 +435,7 @@ def print_model(label: str, m: dict) -> None:
 
 
 def section_regression(conn) -> dict:
-    header("SECTION 1 | PREDICTIVE MODEL: LINEAR REGRESSION BY HAND   (sql/03)")
+    header("SECTION 1 | PREDICTIVE MODEL: LINEAR REGRESSION BY HAND   (queries/03)")
     rows = run(conn, load_sql("03_regression_dataset.sql")["regression_dataset"])
     cities = sorted({r["city"] for r in rows})
     y = np.array([r["collected_revenue"] for r in rows], float)
@@ -371,6 +483,9 @@ def section_regression(conn) -> dict:
         test[spec]["train_r2"] = fit["r2"]
         test[spec]["_pred"] = pred
     naive_rmse = math.sqrt(float(((y[te] - y[tr].mean()) ** 2).mean()))
+    print("\n  Row flow for the split:")
+    report_n("regression dataset", "80/20 random split (seed 42): train + test", len(rows),
+             len(tr) + len(te), f"train {len(tr):,} / test {len(te):,}")
     print(f"\n  Hold-out test (80/20 random split, seed {SEED}): train n = {len(tr):,}, "
           f"test n = {len(te):,}")
     print(f"     Naive (predict train mean)  test RMSE = ${naive_rmse:.3f}")
@@ -418,7 +533,7 @@ def print_chi(res: dict, row_labels: list[str], col_labels: list[str]) -> None:
 
 
 def section_chi_payment(conn) -> dict:
-    header("SECTION 2 | CHI-SQUARE: CITY x PAYMENT FAILURE   (sql/04)")
+    header("SECTION 2 | CHI-SQUARE: CITY x PAYMENT FAILURE   (queries/04)")
     rows = run(conn, load_sql("04_payment_failure_by_city.sql")["payment_failure_by_city"])
     obs = [[r["n_success"], r["n_failed_or_refunded"]] for r in rows]
     res = sbh.chi_square_independence(obs)
@@ -431,7 +546,7 @@ def section_chi_payment(conn) -> dict:
 
 
 def section_chi_cancel(conn) -> dict:
-    header("SECTION 3 | CHI-SQUARE: CITY x CANCELLATION   (sql/05)")
+    header("SECTION 3 | CHI-SQUARE: CITY x CANCELLATION   (queries/05)")
     q = load_sql("05_cancellation_by_city.sql")
     rows = run(conn, q["cancellation_by_city"])
     by_party = run(conn, q["cancellations_by_party"])
@@ -518,7 +633,7 @@ def to_jsonable(obj):
 def main() -> None:
     parser = argparse.ArgumentParser(description="BUS 310 RideShare city revenue analysis")
     parser.add_argument("--db", default=DEFAULT_DB, help="path to RideShare SQLite database")
-    parser.add_argument("--out", default=str(PROJECT / "output"), help="output folder")
+    parser.add_argument("--out", default=str(PROJECT / "data"), help="output folder")
     parser.add_argument("--no-charts", action="store_true", help="skip chart rendering")
     args = parser.parse_args()
     out_dir = Path(args.out)
@@ -526,12 +641,14 @@ def main() -> None:
 
     print("=" * WIDTH)
     print("  BUS 310 | RIDESHARE: WHICH CITY EARNS THE MOST, AND WHY?")
-    print(f"  Database (read-only): {args.db}")
+    print(f"  Database (read-only): {rel(args.db)}")
     print(f"  Alpha = {ALPHA}   |   all statistics hand-coded in analysis/stats_by_hand.py")
     print("=" * WIDTH)
 
     conn = connect_readonly(args.db)
     res: dict = {}
+    res.update(section_baseline(conn))      # AGENTS.md: reproduce the baseline FIRST
+    flow = section_row_flow(conn)
     pop = section_population(conn)
     res.update({"population_checks": {k: v for k, v in pop.items()
                                       if k not in ("fare_formula_check", "drivers_by_city")},
@@ -547,10 +664,36 @@ def main() -> None:
     res["rates"] = build_rates(res["payment_rows"], res["cancel_rows"])
     conn.close()
 
+    # ---- Row flow: confirm each analysis dataset has the n the row flow says ----
+    header("ROW FLOW | consistency with the datasets each section actually used")
+    fc = flow["row_flow_counts"]
+    consistency = [
+        ("Revenue by city (queries/02)", sum(r["completed_trips"] for r in res["city_summary"]),
+         fc["rf_completed_join_payments"]),
+        ("Regression dataset (queries/03)", res["model_a"]["n"], fc["rf_regression_non_null"]),
+        ("Payment chi-square (queries/04)", res["chi2_payment"]["n"], fc["rf_completed_join_payments"]),
+        ("Cancellation chi-square (queries/05)", res["chi2_cancel"]["n"], fc["rf_cancel_join_locations"]),
+        ("Train + test (Section 1)", res["split"]["train_n"] + res["split"]["test_n"],
+         fc["rf_regression_non_null"]),
+    ]
+    for label, used, expected in consistency:
+        print(f"  [{'OK' if used == expected else 'MISMATCH'}] {label:<40} n used = {used:,}"
+              f"   row flow = {expected:,}")
+    if any(u != e for _, u, e in consistency):
+        sys.exit("Row-flow mismatch: a dataset's n does not match its filters/joins.")
+    print("\n  Full row-flow table (saved to data/row_flow.csv):")
+    print_table(ROW_FLOW, [("dataset", "Dataset", ""), ("step", "Step", ""),
+                           ("n_before", "n before", ","), ("n_after", "n after", ","),
+                           ("dropped", "Dropped", ",")])
+    res["row_flow"] = ROW_FLOW
+    what_we_did("checked that every section used exactly the rows the filter/join log says, "
+                "so no row was silently lost or duplicated.")
+
     executive_summary(res)
 
     # ---- Write tables ---------------------------------------------------------
     header("WRITING OUTPUTS")
+    write_csv(out_dir / "row_flow.csv", res["row_flow"])
     write_csv(out_dir / "city_summary.csv", res["city_summary"])
     write_csv(out_dir / "gap_decomposition_vs_top.csv", res["decomposition_vs_top"])
     write_csv(out_dir / "gap_decomposition_vs_average.csv", res["decomposition_vs_average"])
@@ -584,12 +727,12 @@ def main() -> None:
                for r in res["rates"]])
     with (out_dir / "results.json").open("w") as fh:
         json.dump(to_jsonable(res), fh, indent=2)
-    print(f"  Tables + results.json written to {out_dir}")
+    print(f"  Tables + results.json written to {rel(out_dir)}")
 
     if not args.no_charts:
         paths = charts.make_all_charts(res, out_dir / "charts")
         for p in paths:
-            print(f"  chart: {p}")
+            print(f"  chart: {rel(p)}")
     what_we_did("saved every number (JSON + CSV) and every chart so slides and the write-up "
                 "can be rebuilt from one command.")
 

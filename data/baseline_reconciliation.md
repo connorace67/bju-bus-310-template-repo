@@ -2,7 +2,20 @@
 
 **Result: ALL BASELINE NUMBERS MATCH ✅**
 
-This report re-runs every query from the planning sessions (`sql/00_baseline_queries.sql`) and checks each result against the number stated during planning and the final analysis (`output/results.json`). Read-only throughout.
+This report re-runs every query from the planning sessions (`queries/00_baseline_queries.sql`) and checks each result against the number stated during planning and the final analysis (`data/results.json`). Read-only throughout.
+
+## 0. Instructor baseline (AGENTS.md)
+
+Raw `total_fare` values of every completed trip (`queries/00_baseline_queries.sql`, block `B00_instructor_baseline`) were counted, averaged and turned into a sample SD in plain Python loops, then compared with the AGENTS.md targets and with `data/results.json`.
+
+| Number | AGENTS.md target | Python loop | Final analysis | Match |
+|---|---:|---:|---:|:-:|
+| Completed trips | 16827 | 16827 | 16827 | ✅ |
+| Mean fare ($) | 35.93 | 35.93 | 35.93 | ✅ |
+| SD of fare, sample ($) | 26.44 | 26.44 | 26.44 | ✅ |
+| Billed - failed - refunded = collected ($) | 586737.58 | 586737.58 | 586737.58 | ✅ |
+
+Bridge: billed $604,589.92 − failed $12,314.85 − refunded $5,537.49 = collected $586,737.58, i.e. $35.93 billed vs. $34.87 collected per completed trip.
 
 ## 1. Planning numbers vs. re-run vs. final analysis
 

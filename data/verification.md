@@ -1,6 +1,6 @@
 # Verification report
 
-Each headline number from `analysis.py` was recomputed **a different way** (different SQL, a different algorithm, or an outside library used only here) and compared with `output/results.json`.
+Each headline number from `analysis.py` was recomputed **a different way** (different SQL, a different algorithm, or an outside library used only here) and compared with `data/results.json`.
 
 **Result: 52 / 52 checks PASS.**
 
