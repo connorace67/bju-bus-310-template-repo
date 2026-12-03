@@ -10,7 +10,7 @@
 
 1. It reads the RideShare database **without changing it** and asks one question: *which of the four cities collects the most revenue from completed trips, and is that gap caused by more trips (volume) or more dollars per trip?*
 2. It answers with descriptive tables, a hand-built linear regression, and two hand-built chi-square tests. Every formula is typed out in our own code, not called from a statistics library.
-3. It saves every number and chart to `output/`. A separate script, `verify.py`, then re-calculates the headline numbers a different way to prove they are right (**52 / 52 checks PASS**).
+3. It saves every number and chart to `data/`. A separate script, `verify.py`, then re-calculates the headline numbers a different way to prove they are right (**52 / 52 checks PASS**).
 
 ### The pipeline (the GitHub version of a KNIME workflow)
 
@@ -19,11 +19,11 @@ In KNIME you drag nodes onto a canvas and connect them with arrows. Here each **
 ```mermaid
 flowchart TD
     DB[("RideShare.db<br/>READ-ONLY")]
-    SQL["sql/01 to sql/08<br/>8 SQL files of named queries"]
+    SQL["queries/01 to queries/08<br/>8 SQL files of named queries"]
     AN["analysis.py<br/>runs each query, builds tables,<br/>revenue gap decomposition"]
     ST["stats_by_hand.py<br/>OLS regression, chi-square,<br/>p-values, all by hand"]
     CH["charts.py<br/>8 presentation charts"]
-    OUT["output/<br/>results.json, CSV tables,<br/>charts, console report"]
+    OUT["data/<br/>results.json, CSV tables,<br/>charts, console report"]
     VER["verify.py<br/>52 independent checks<br/>(different SQL, SVD, scipy)"]
 
     DB --> SQL --> AN --> ST --> CH --> OUT --> VER
@@ -33,8 +33,8 @@ flowchart TD
 | KNIME node you may know | What plays that role here |
 |---|---|
 | DB Connector / DB Reader | `connect_readonly()` in `analysis.py` |
-| DB Query Reader | the 8 files in `sql/` |
-| Column Filter | the leakage guard in `sql/03` (columns we never select) |
+| DB Query Reader | the 8 files in `queries/` |
+| Column Filter | the leakage guard in `queries/03` (columns we never select) |
 | Partitioning (80/20) | the train/test split in `section_regression()` |
 | Linear Regression Learner + Predictor | `ols()` and `predict()` in `stats_by_hand.py` |
 | Numeric Scorer | `regression_metrics()` |
@@ -51,8 +51,8 @@ flowchart TD
 | 2 | `section_chi_payment()` | 04 | chi-square #1: city x payment failure |
 | 3 | `section_chi_cancel()` | 05 | chi-square #2: city x cancellation |
 | 4 | `build_rates()` + `executive_summary()` | none | rates with 95% intervals, 7 headline findings |
-| 5 | `main()` + `charts.py` | none | `output/` files and 8 charts |
-| 6 | `verify.py` | its own separate SQL | `output/verification.md` |
+| 5 | `main()` + `charts.py` | none | `data/` files and 8 charts |
+| 6 | `verify.py` | its own separate SQL | `data/verification.md` |
 
 The math engine, `stats_by_hand.py`, is called from steps 0a through 4. It is explained in the step where it is first used.
 
@@ -63,7 +63,7 @@ The math engine, `stats_by_hand.py`, is called from steps 0a through 4. It is ex
 ### `connect_readonly()`, `load_sql()` and `run()`
 
 **What it does (one sentence):**
-These three small helpers open the database in read-only mode, load the SQL from the `sql/` folder, and run each query.
+These three small helpers open the database in read-only mode, load the SQL from the `queries/` folder, and run each query.
 
 **Why it matters for the business question:**
 The assignment requires that we never change the database, and that the SQL a classmate re-runs is the *exact* SQL Python ran.
@@ -84,7 +84,7 @@ The database is never modified. All 8 SQL files can be pasted into DB Browser fo
 
 ## Part 1: Step 0a, checking the data before trusting it
 
-### `sql/01_population_checks.sql`
+### `queries/01_population_checks.sql`
 
 **What it does (one sentence):**
 Eight small queries confirm which trips count, that every completed trip has exactly one payment, and that no key data is missing.
@@ -123,7 +123,7 @@ Rule we set: only a **success** payment counts as collected revenue. Failed and 
 
 ---
 
-### `sql/06_fare_formula_check.sql`
+### `queries/06_fare_formula_check.sql`
 
 **What it does (one sentence):**
 It tests whether every trip in every city is priced by the same formula.
@@ -148,7 +148,7 @@ If one city charged more per kilometre, that would explain a revenue-per-trip ga
 
 ---
 
-### `sql/08_route_distance_check.sql` (with `haversine_km()` and `pearson_r()`)
+### `queries/08_route_distance_check.sql` (with `haversine_km()` and `pearson_r()`)
 
 **What it does (one sentence):**
 It pulls each trip's pickup and dropoff map coordinates so Python can check that `distance_km` behaves like an up-front route estimate.
@@ -160,7 +160,7 @@ We use distance to predict revenue. That is only fair if distance is known *when
 1. SQL returns, for all 20,000 trips, the quoted `distance_km` plus pickup and dropoff latitude and longitude.
 2. `haversine_km()` calculates the straight-line ("as the crow flies") distance between pickup and dropoff on a round Earth (radius 6,371 km).
 3. `pearson_r()` measures how closely the two distances move together. The formula is r = sum of (x minus its average) x (y minus its average), divided by the square root of (sum of squared x gaps x sum of squared y gaps). r = 1 means a perfect straight-line match. r = 0 means no relationship.
-4. Extra evidence from `sql/01`: cancelled trips, which never happened, still carry a distance (average 17.99 km, almost the same as 18.02 km for completed trips). So distance must be quoted at request time.
+4. Extra evidence from `queries/01`: cancelled trips, which never happened, still carry a distance (average 17.99 km, almost the same as 18.02 km for completed trips). So distance must be quoted at request time.
 
 **Key result it produces:**
 r = **0.942** across 20,000 trips.
@@ -170,7 +170,7 @@ r = **0.942** across 20,000 trips.
 
 ---
 
-### `sql/07_drivers_by_city.sql`
+### `queries/07_drivers_by_city.sql`
 
 **What it does (one sentence):**
 It counts drivers in each city and how many trips each driver completed.
@@ -226,7 +226,7 @@ It is the "quality gate." Nothing later is trusted until these checks pass.
 
 ## Part 2: Step 0b, the descriptive answer
 
-### `sql/02_city_revenue.sql`
+### `queries/02_city_revenue.sql`
 
 **What it does (one sentence):**
 It builds one row per city with completed trips, collected revenue, average revenue per trip, average distance and average surge, plus a second table by 5 km distance band.
@@ -287,7 +287,7 @@ This is the "volume versus per-trip" half of our central question. It turns a va
 ### `section_descriptive()` in `analysis.py`
 
 **What it does (one sentence):**
-It runs `sql/02`, ranks the cities, and applies the midpoint decomposition against the top city and against the 4-city average.
+It runs `queries/02`, ranks the cities, and applies the midpoint decomposition against the top city and against the 4-city average.
 
 **Why it matters for the business question:**
 It produces the headline: most of the gap to Houston is **dollars per trip**, not trip count.
@@ -317,7 +317,7 @@ The largest leftover rounding error is 1.5e-11 dollars, which is effectively zer
 
 ## Part 3: Step 1, the regression model
 
-### `sql/03_regression_dataset.sql`
+### `queries/03_regression_dataset.sql`
 
 **What it does (one sentence):**
 It returns one row per completed trip with city, distance, surge and collected revenue. This is the modelling dataset.
@@ -326,7 +326,7 @@ It returns one row per completed trip with city, distance, surge and collected r
 A regression lets us ask: "if two trips have the *same* distance and surge, does the city still matter?"
 
 **How it works, step by step:**
-1. Same joins and filter as `sql/02` (completed trips only).
+1. Same joins and filter as `queries/02` (completed trips only).
 2. The **target** (what we predict) is `collected_revenue`: the amount if the payment succeeded, else $0.
 3. The **predictors** are city, `distance_km` and `surge_multiplier`. All three are known when the ride is requested.
 4. **Leakage guard:** `total_fare`, `base_fare`, `duration_mins`, `started_at`, `completed_at` and payment status are deliberately left out.
@@ -494,7 +494,7 @@ It fits Models A, B and C, compares them, and then tests them on trips the model
 A model that only fits the data it learned from could be memorizing. Testing on hidden trips shows it really predicts.
 
 **How it works, step by step:**
-1. Runs `sql/03`, builds the three designs, calls `ols()` on each, and prints the tables.
+1. Runs `queries/03`, builds the three designs, calls `ols()` on each, and prints the tables.
 2. Runs the two nested F-tests.
 3. Prints how each city coefficient moves from A to B to C.
 4. **Train/test split:** shuffles the trips with a fixed random seed (42), keeps 80% for training (13,462 trips) and hides 20% for testing (3,365 trips).
@@ -523,7 +523,7 @@ Train and test R² are almost the same, so there is no sign of over-fitting.
 
 ## Part 4: Steps 2 and 3, the chi-square tests
 
-### `sql/04_payment_failure_by_city.sql`
+### `queries/04_payment_failure_by_city.sql`
 
 **What it does (one sentence):**
 It builds a 4 x 2 table of completed trips by city: payment succeeded versus failed or refunded.
@@ -581,7 +581,7 @@ Payment failure vs city: χ² = 1.9348, df = 3, p = 0.5860, V = 0.0107. **Fail t
 ### `section_chi_payment()` in `analysis.py`
 
 **What it does (one sentence):**
-It runs `sql/04`, feeds the table into `chi_square_independence()`, and prints observed and expected counts side by side with a decision.
+It runs `queries/04`, feeds the table into `chi_square_independence()`, and prints observed and expected counts side by side with a decision.
 
 **Why it matters for the business question:**
 It rules out payment failure as the reason some cities collect less.
@@ -608,7 +608,7 @@ p = 0.5860, so we **fail to reject H0**.
 
 ---
 
-### `sql/05_cancellation_by_city.sql`
+### `queries/05_cancellation_by_city.sql`
 
 **What it does (one sentence):**
 It builds a 4 x 2 table of completed versus cancelled trips by city, plus a context table of who cancelled.
@@ -711,7 +711,7 @@ This is the answer slide. We use every trip in the database (the full population
 ### `main()` and `to_jsonable()` in `analysis.py`
 
 **What it does (one sentence):**
-It runs every section in order and writes all results to `output/`.
+It runs every section in order and writes all results to `data/`.
 
 **Why it matters for the business question:**
 One command rebuilds every number, table and chart. Nothing is copied by hand.
@@ -725,7 +725,7 @@ One command rebuilds every number, table and chart. Nothing is copied by hand.
 6. Calls `charts.make_all_charts()` unless `--no-charts` is given.
 
 **Key result it produces:**
-`output/results.json`, 11 CSVs, `console_report.txt` and 8 PNG charts.
+`data/results.json`, 11 CSVs, `console_report.txt` and 8 PNG charts.
 
 **"Say it in one breath":**
 "One command runs the whole analysis and saves every number and chart, so the slides can always be rebuilt."
@@ -760,7 +760,7 @@ The audience understands a picture faster than a table.
 | 08 | A trip of the same length earns about the same in every city |
 
 **Key result it produces:**
-8 PNG files in `output/charts/`.
+8 PNG files in `data/charts/`.
 
 **"Say it in one breath":**
 "Eight charts, one colour per city throughout, and each title tells you the takeaway."
@@ -783,7 +783,7 @@ The assignment requires us to confirm at least three numbers independently. A ch
 3. **(c) Chi-square, with an outside library.** `scipy.stats.chi2_contingency(correction=False)`.
 4. **(d) One expected count, by hand**, pulling its three inputs with fresh SQL.
 5. **(e) Extras.** Cramér's V, the nested F p-value, and that each decomposition adds up.
-6. Each check passes if the difference is within a tight tolerance (usually 1e-9). The script prints PASS or FAIL and writes `output/verification.md`.
+6. Each check passes if the difference is within a tight tolerance (usually 1e-9). The script prints PASS or FAIL and writes `data/verification.md`.
 
 **Key result it produces:**
 **52 / 52 checks PASS.**
@@ -809,7 +809,7 @@ Why this is worth doing: you cannot explain a number you did not build. Writing 
 
 ## How the three numbers were double-checked
 
-From `output/verification.md`, **52 / 52 checks PASS**.
+From `data/verification.md`, **52 / 52 checks PASS**.
 
 | # | Headline number | Our analysis | Independent check | Method | Result |
 |---|---|---:|---:|---|---|
@@ -836,8 +836,8 @@ A difference like "2.3e-14" means 0.000000000000023. That is computer rounding, 
 
 | Column | Why it is excluded |
 |---|---|
-| `total_fare` | It *is* the answer. The payment amount equals `total_fare` on every completed trip (0 differences found in `sql/01`). Using it would give R² ≈ 1 and teach us nothing. |
-| `base_fare` | The answer in disguise: `total_fare = base_fare x surge` exactly (`sql/06`). |
+| `total_fare` | It *is* the answer. The payment amount equals `total_fare` on every completed trip (0 differences found in `queries/01`). Using it would give R² ≈ 1 and teach us nothing. |
+| `base_fare` | The answer in disguise: `total_fare = base_fare x surge` exactly (`queries/06`). |
 | `duration_mins` | Only known **after** the ride ends. It is also part of the fare formula, so it would leak the price. |
 | `started_at`, `completed_at` | Timestamps recorded during or after the ride. They are not known at booking. |
 | Payment `status` (as a predictor) | It decides whether revenue is $0, which is part of *how the target is defined*. You cannot know a payment will fail before the ride. |
@@ -881,14 +881,14 @@ What we **did** use, and why it is safe: city, `distance_km` and `surge_multipli
 > # 1. install the libraries (numpy, matplotlib; scipy is for verify.py only)
 > pip install -r requirements.txt
 >
-> # 2. run the full analysis: prints the report, writes output/ and output/charts/
-> python -I analysis/analysis.py --db path/to/RideShare.db
+> # 2. run the full analysis: prints the report, writes data/ and data/charts/
+> python -I analysis/analysis.py      # default DB: ./rideshare.db (or add --db path)
 >
-> # 3. independently verify the headline numbers: writes output/verification.md
-> python -I analysis/verify.py --db path/to/RideShare.db
+> # 3. independently verify the headline numbers: writes data/verification.md
+> python -I analysis/verify.py
 > ```
 >
-> - Run step 2 before step 3, because `verify.py` reads `output/results.json`.
+> - Run step 2 before step 3, because `verify.py` reads `data/results.json`.
 > - `-I` runs Python in "isolated" mode, a safety habit that stops stray files in the folder from being loaded.
 > - Add `--no-charts` to step 2 to skip drawing the charts.
-> - Every SQL query can also be opened from `sql/` and run directly in DB Browser for SQLite.
+> - Every SQL query can also be opened from `queries/` and run directly in DB Browser for SQLite.

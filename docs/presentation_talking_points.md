@@ -3,7 +3,7 @@
 
 > **Central question:** Which of the four cities generates the most collected revenue from completed trips, and how much of the gap between cities comes from completed-trip volume versus average collected revenue per trip?
 
-Every number below comes from `output/console_report.txt`, `output/results.json` or `output/verification.md`, and each one survived the Devil's Advocate review (`docs/devils_advocate/devils_advocate_report.md`).
+Every number below comes from `data/console_report.txt`, `data/results.json` or `data/verification.md`, and each one survived the Devil's Advocate review (`docs/devils_advocate/devils_advocate_report.md`).
 
 ---
 
@@ -13,7 +13,7 @@ Every number below comes from `output/console_report.txt`, `output/results.json`
 |---|---|---:|---:|---|---|
 | 1 | Hook | 0:10 | 0:10 | `01_revenue_by_city.png` | $183,343 |
 | 2 | Question & why it matters | 0:15 | 0:25 | `01_revenue_by_city.png` | 4 cities, 16,827 completed trips |
-| 3 | Data & method | 0:30 | 0:55 | GitHub repo (`sql/`, `analysis/`) | 52 / 52 checks pass |
+| 3 | Data & method | 0:30 | 0:55 | GitHub repo (`queries/`, `analysis/`) | 52 / 52 checks pass |
 | 4 | Finding 1: who wins, volume vs per-trip | 0:35 | 1:30 | `02_gap_decomposition.png` | 74% of the gap is $ per trip |
 | 5 | Finding 2: why (trip length, one formula, model) | 0:40 | 2:10 | `08_revenue_by_distance_band.png` then `04_city_coefficients_by_model.png` | R² 0.07 to 0.81 to 0.90 |
 | 6 | What didn't matter | 0:15 | 2:25 | `06_failure_and_cancellation_rates.png` | Cramér's V under 0.02 |
@@ -45,7 +45,7 @@ That matters because the two answers lead to different decisions. Volume is a dr
 Population: **16,827 completed trips** across Chicago, Houston, Los Angeles and New York, January 2022 to June 2024.
 
 ### 3. Data & method (0:30)
-**[SHOW: GitHub repo, `sql/` and `analysis/` folders]**
+**[SHOW: GitHub repo, `queries/` and `analysis/` folders]**
 
 The whole workflow is in this repo. It replaces the KNIME workflow with code you can re-run.
 - Eight SQL files read the database **read-only**. Nothing in the source data was changed.
@@ -164,7 +164,7 @@ I'd add driver pay and costs so I could measure profit, plus booking-time route 
 |---|---|---|---|
 | 1 | Houston collects the most | `01_revenue_by_city.png` | $183,343, 31% of all collected revenue |
 | 2 | The question | Text: question plus "volume vs $/trip" | The two answers lead to different decisions |
-| 3 | A reproducible, verified pipeline | Repo screenshot: `sql/` → `analysis/` → `output/` | Read-only SQL, hand-coded stats, 52/52 checks, prompts disclosed |
+| 3 | A reproducible, verified pipeline | Repo screenshot: `queries/` → `analysis/` → `data/` | Read-only SQL, hand-coded stats, 52/52 checks, prompts disclosed |
 | 4 | The gap is mostly $ per trip | `02_gap_decomposition.png` | 74% per trip, 26% volume; NY has more trips and still trails |
 | 5 | Same price, different trip length | `08_revenue_by_distance_band.png` | One fare formula; at equal distance every city earns the same |
 | 6 | The city premium disappears | `04_city_coefficients_by_model.png` | R² 0.07 → 0.81 → 0.90; premiums go from $13–15 to under $1 |

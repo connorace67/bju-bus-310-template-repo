@@ -5,7 +5,7 @@ BUS 310 Final Project - RideShare city revenue analysis
 
 INDEPENDENT VERIFICATION of the headline numbers produced by analysis.py.
 Each check recomputes a number a DIFFERENT way (different SQL, a different
-algorithm, or an outside library) and compares it with output/results.json.
+algorithm, or an outside library) and compares it with data/results.json.
 
   (a) Houston total collected revenue  -> a separately written SQL query
                                           (sub-queries instead of JOINs)
@@ -24,7 +24,7 @@ scipy is used HERE ONLY, as an outside referee. The analysis itself
 
 RUN (after analysis.py):
     python -I analysis/verify.py [--db /path/to/rideshare.db]
-OUTPUT: a PASS/FAIL table on screen and output/verification.md
+OUTPUT: a PASS/FAIL table on screen and data/verification.md
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ sys.path.insert(0, str(HERE))
 import stats_by_hand as sbh  # noqa: E402
 
 PROJECT = HERE.parent
-DEFAULT_DB = "/mnt/user-data/uploads/b9d563b9-rideshare.db"
+DEFAULT_DB = str(PROJECT / "rideshare.db")  # course DB committed at the repo root (read-only)
 
 checks: list[dict] = []
 
@@ -60,9 +60,9 @@ def main() -> None:
     ap.add_argument("--db", default=DEFAULT_DB)
     args = ap.parse_args()
 
-    res_path = PROJECT / "output" / "results.json"
+    res_path = PROJECT / "data" / "results.json"
     if not res_path.exists():
-        sys.exit("Run analysis/analysis.py first (output/results.json is missing).")
+        sys.exit("Run analysis/analysis.py first (data/results.json is missing).")
     res = json.loads(res_path.read_text())
 
     conn = sqlite3.connect(f"{Path(args.db).resolve().as_uri()}?mode=ro", uri=True)
@@ -70,7 +70,7 @@ def main() -> None:
 
     # ------------------------------------------------------------------ (a)
     # Independent SQL: no JOINs, nested IN-subqueries, filter on payment
-    # status first. Written separately from sql/02_city_revenue.sql.
+    # status first. Written separately from queries/02_city_revenue.sql.
     houston_sql = """
         SELECT SUM(amount)
         FROM   payments
@@ -95,7 +95,7 @@ def main() -> None:
           res["totals"]["collected_revenue"], all_cities_indep, 0.01)
 
     # ------------------------------------------------------------------ (b)
-    rows = conn.execute((PROJECT / "sql" / "03_regression_dataset.sql").read_text()
+    rows = conn.execute((PROJECT / "queries" / "03_regression_dataset.sql").read_text()
                         .split("-- name: regression_dataset")[1]).fetchall()
     city = np.array([r[1] for r in rows])
     dist = np.array([r[2] for r in rows], float)
@@ -205,7 +205,7 @@ def main() -> None:
         "",
         "Each headline number from `analysis.py` was recomputed **a different way** "
         "(different SQL, a different algorithm, or an outside library used only here) "
-        "and compared with `output/results.json`.",
+        "and compared with `data/results.json`.",
         "",
         f"**Result: {n_pass} / {len(checks)} checks PASS.**",
         "",
@@ -231,8 +231,8 @@ def main() -> None:
                      f"{c['independent']:.6g} | {c['abs_diff']:.1e} | {c['method']} |")
     lines += ["", "_scipy is used only in this file, as an outside referee; the analysis itself "
               "computes every statistic by hand in `analysis/stats_by_hand.py`._", ""]
-    (PROJECT / "output" / "verification.md").write_text("\n".join(lines))
-    print(f"  Report written to {PROJECT / 'output' / 'verification.md'}")
+    (PROJECT / "data" / "verification.md").write_text("\n".join(lines))
+    print("  Report written to data/verification.md")
     if n_pass != len(checks):
         sys.exit(1)
 

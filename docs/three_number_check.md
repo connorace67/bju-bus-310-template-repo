@@ -20,4 +20,4 @@ WHERE status = 'success'
                     AND pickup_location_id IN (SELECT location_id FROM locations WHERE city = 'Houston'));
 ```
 
-The other 52 automated checks are listed in [`output/verification.md`](../output/verification.md).
+The other 52 automated checks are listed in [`data/verification.md`](../data/verification.md).

@@ -17,8 +17,9 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-DB = "/mnt/user-data/uploads/b9d563b9-rideshare.db"
-OUT = Path("/home/claude/da_work/da_numbers.json")
+HERE = Path(__file__).resolve().parent
+DB = str(HERE.parent.parent / "rideshare.db")  # course DB at the repo root
+OUT = HERE / "da_numbers.json"
 con = sqlite3.connect(f"file:{DB}?mode=ro", uri=True)
 
 SQL_ALL = """
