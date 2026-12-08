@@ -159,7 +159,7 @@ pres.addSection({ title: "Presentation" });
   s.addText("Houston wins on longer trips, not higher prices", { placeholder: "title" });
   s.addText("Which city drives RideShare's collected revenue, and what should we do about it?\nBUS 310 Final Project · Connor Hairgrove · December 2026", { placeholder: "body" });
   note(s, [
-    "[0:00–0:15] OPEN",
+    "[0:00–0:20] OPEN",
     "Four cities, one price list. Houston brought in $183,343, 31% of everything we collected. The reason is not price. It is trip length.",
     "Who this is for: executives get the decision on the next slide, our data leader gets the method on slides 5–6, and partners get a 90-day plan on slide 7.",
   ]);
@@ -189,7 +189,7 @@ pres.addSection({ title: "Presentation" });
     { text: "Don't fund city-specific payment or cancellation fixes: the rates are the same in every city.", options: { bullet: true, fontSize: 16, color: C.background1 } },
   ], { x: 0.95, y: 4.65, w: 11.4, h: 1.9, paraSpaceAfter: 6, objectName: "Decisions" });
   note(s, [
-    "[0:15–0:50] THE ANSWER — EXECUTIVES",
+    "[0:20–0:57] THE ANSWER — EXECUTIVES",
     "Bottom line: Houston leads at $183,343, 31% of $586,738 collected.",
     "74% of the combined $146,636 gap between Houston and the other three cities is lower revenue per trip; only 26% is fewer trips.",
     "Why: Houston and LA trips average about 22 km, New York and Chicago about 14 km — and every city uses the same fare formula (zero mismatches in 20,000 trips).",
@@ -220,7 +220,7 @@ pres.addSection({ title: "Presentation" });
     objectName: "Chart: gap decomposition",
   }, chartText));
   note(s, [
-    "[0:50–1:25] WHERE THE GAP COMES FROM — EXECUTIVES + DATA LEADER",
+    "[0:57–1:25] WHERE THE GAP COMES FROM — EXECUTIVES + DATA LEADER",
     "Left: Houston $183,343, LA $153,686, New York $137,000, Chicago $112,709.",
     "Right: each city's gap to Houston split exactly into a volume part and a per-trip part (midpoint method; the two parts add to the gap to the penny).",
     "New York runs MORE trips than Houston (4,836 vs 4,432) — that's the +$14,079 volume bar — but collects $28.33 per trip vs $41.37, a −$60,422 per-trip effect.",
@@ -255,7 +255,7 @@ pres.addSection({ title: "Presentation" });
   table(s, ["City", "Avg km", "Trips < 10 km"], sRows.map((r) => [r[0], num(r[1], 1), pct1(r[2])]), { x: 8.85, y: 3.9, w: 3.6, colW: [1.5, 0.9, 1.2], fontSize: 13, name: "Table: trip mix" });
   txt(s, "Chicago and New York run far more short trips, so the $2.50 base and per-km charge add up to less per ride.", { x: 8.85, y: 5.65, w: 3.6, h: 0.95, fontSize: 13, color: C.text1, objectName: "Mix note" });
   note(s, [
-    "[1:25–2:05] WHY — EXECUTIVES + PARTNERS",
+    "[1:25–2:02] WHY — EXECUTIVES + PARTNERS",
     "The obvious guess is that some cities charge more. They don't: all 20,000 trips follow $2.50 + $1.10/km + $0.20/min, times surge — zero mismatches.",
     "Hold trip length constant and the four city lines sit on top of each other. A 20–25 km trip earns about $43–45 in every city.",
     "What differs is the mix: about 45% of Chicago trips and 41% of New York trips are under 10 km, vs 25% in Houston and 11% in LA. Average trip: ~22 km Houston/LA vs ~14 km NY/Chicago.",
@@ -288,7 +288,7 @@ pres.addSection({ title: "Presentation" });
     { text: "Nested F-tests A→B and B→C: p < 0.0001", options: { bullet: true, fontSize: 14 } },
   ], { x: 7.9, y: 3.3, w: 4.8, h: 3.4, color: C.text1, paraSpaceAfter: 6, objectName: "Method notes" });
   note(s, [
-    "[2:05–2:50] HOW WE KNOW — DATA LEADER",
+    "[2:02–2:47] HOW WE KNOW — DATA LEADER",
     "Model A, city only: R² 0.066. Houston looks $13.04 and LA $14.60 richer per trip than Chicago.",
     "Model B adds distance and surge: R² jumps to 0.811 and those premiums collapse to −$0.23 and +$0.63.",
     "Model C adds distance × surge because surge multiplies the whole fare: R² 0.903, test R² 0.906 on 3,365 trips it never saw, RMSE $8.34.",
@@ -334,7 +334,7 @@ pres.addSection({ title: "Presentation" });
       { x: 9.15, y: y + 0.15, w: 3.4, h: 0.9, objectName: "Check text " + (i + 1) });
   });
   note(s, [
-    "[2:50–3:20] RIGOR — DATA LEADER",
+    "[2:47–3:30] RIGOR — DATA LEADER",
     "What we ruled out: payment failures (2.5–2.9%) and cancellations (14.3–15.8%) are the same across cities. Chi-square p = 0.586 and p = 0.071, Cramér's V under 0.02. Since this is the full population, I lead with effect sizes, not p-values.",
     "How we checked: reproduced the instructor baseline first (16,827 trips, $35.93 mean, $26.44 SD); 52/52 automated checks; 25/25 planning numbers re-run; and a blind Devil's Advocate agent that recomputed everything without seeing the pipeline. It caught my first wrong story — that NY and Chicago charge more per km.",
     "Limits to be upfront about: gross revenue, not profit (no cost or driver-pay data); distance is a proxy for the route estimate; 30 months; driver supply is an association.",
@@ -364,7 +364,7 @@ pres.addSection({ title: "Presentation" });
     txt(s, c + " · " + num(drivers.find((d) => d.city === c).trips_per_active_driver, 1) + " trips per driver", { x: 9.75, y: y + 0.5, w: 2.75, h: 0.35, fontSize: 12, color: C.text1, objectName: "Driver label " + c });
   });
   note(s, [
-    "[3:20–3:50] NEXT STEPS — PARTNERS",
+    "[3:30–4:12] NEXT STEPS — PARTNERS",
     "Days 1–30: pilot airport and cross-town promotions in New York and Chicago to lift average trip length; start a driver retention and onboarding push in Houston and LA.",
     "Days 31–60: read the pilot against matched control zones and scale what works; keep one price list and A/B test any price change before rollout.",
     "Days 61–90: add driver-pay and cost data so the next review is about profit, not just revenue.",
@@ -392,7 +392,7 @@ pres.addSection({ title: "Presentation" });
     txt(s, c[2], { x: x + 0.3, y: 4.05, w: 3.3, h: 2.2, fontSize: 15, color: C.text1, objectName: "Stewardship body " + (i + 1) });
   });
   note(s, [
-    "[3:50–4:10] STEWARDSHIP",
+    "[4:12–4:37] STEWARDSHIP",
     "The Parable of the Talents is about putting resources where they bear fruit — that's what this analysis does.",
     "Proverbs 11:1: a false balance is an abomination to the Lord. It was good to find one transparent fare formula: riders in every city pay by the same rule.",
     "And behind every trip is a driver earning a living, so growth should come from more good trips for them, not from squeezing them.",
@@ -405,7 +405,7 @@ pres.addSection({ title: "Presentation" });
   s.addText("Houston wins on longer trips, not higher prices", { placeholder: "title" });
   s.addText("Decision: grow trip length in New York and Chicago, protect driver supply in Houston and LA, keep one price list.\nQuestions?  ·  Code, data and AI disclosure: github.com/connorace67/bju-bus-310-template-repo", { placeholder: "body" });
   note(s, [
-    "[4:10–4:30] CLOSE",
+    "[4:37–5:00] CLOSE",
     "Houston collects the most — $183,343 — and about three-quarters of the gap to it is lower revenue per trip, driven by shorter trips, not different prices.",
     "Decision: grow trip length in New York and Chicago, protect driver supply in Houston and LA, keep one honest price list.",
     "Thank you — happy to take questions. (Q&A backup: appendix slides A1–A11 hold every table and chart.)",

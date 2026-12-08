@@ -12,35 +12,37 @@
 | **Data leader** | Rigor: how we reached the answer | Model ladder A→B→C, leakage rules, holdout test, blind recompute, baseline reproduced | 5, 6, appendix |
 | **Partner** | Tactical next steps | 90-day plan with owners and measures, plus what one active driver is worth | 4, 7 |
 
-## Run of show (about 4:30, with 30 seconds of buffer)
+## Run of show (5:00)
 
 | Time | Slide | Lead with | Number to land |
 |---|---|---|---|
-| 0:00–0:15 | 1 · Title | "Four cities, one price list, one clear winner." | $183,343 |
-| 0:15–0:50 | 2 · The answer | **Executives**: the three decisions | 74% of the gap is $ per trip |
-| 0:50–1:25 | 3 · Where the gap comes from | New York runs the most trips but ranks third | NY −$60,422 per-trip effect |
-| 1:25–2:05 | 4 · Why | **Partner**: same price list, different trip mix | 22 vs 14 km; 45% of Chicago trips under 10 km |
-| 2:05–2:50 | 5 · How we know | **Data leader**: the city premium disappears | R² 0.07 → 0.81 → 0.90; test R² 0.906 |
-| 2:50–3:20 | 6 · Rigor | What we ruled out and how we checked | Cramér's V < 0.02; 52/52 checks |
-| 3:20–3:50 | 7 · Next steps | **Partner**: 90-day plan | ~$1,950 per active driver (Houston/LA) |
-| 3:50–4:10 | 8 · Stewardship | Invest where it bears fruit; one honest balance | 0 fare mismatches |
-| 4:10–4:30 | 9 · Close | Restate the decision, then open Q&A | — |
+| 0:00–0:20 | 1 · Title | "Four cities, one price list, one clear winner." | $183,343 |
+| 0:20–0:57 | 2 · The answer | **Executives**: the three decisions | 74% of the gap is $ per trip |
+| 0:57–1:25 | 3 · Where the gap comes from | New York runs the most trips but ranks third | NY −$60,422 per-trip effect |
+| 1:25–2:02 | 4 · Why | **Partner**: same price list, different trip mix | 22 vs 14 km; 45% of Chicago trips under 10 km |
+| 2:02–2:47 | 5 · How we know | **Data leader**: the city premium disappears | R² 0.07 → 0.81 → 0.90; test R² 0.906 |
+| 2:47–3:30 | 6 · Rigor | What we ruled out and how we checked | Cramér's V < 0.02; 52/52 checks |
+| 3:30–4:12 | 7 · Next steps | **Partner**: 90-day plan | ~$1,950 per active driver (Houston/LA) |
+| 4:12–4:37 | 8 · Stewardship | Invest where it bears fruit; one honest balance | 0 fare mismatches |
+| 4:37–5:00 | 9 · Close | Restate the decision, then open Q&A | — |
+
+The script is about 680 words. At a steady 140 words a minute it runs about 4:50, which leaves a few seconds for pauses.
 
 ## Script by slide
 
-**1 · Title (15 sec)**
+**1 · Title (20 sec)**
 "Four cities, one price list. Houston brought in $183,343, 31% of everything we collected. The reason isn't price. It's trip length. I'll give the decision first, then how we know, then what we do in the next 90 days."
 
-**2 · The answer (35 sec): executives**
+**2 · The answer (37 sec): executives**
 - "Bottom line: 74% of the $146,636 gap between Houston and the other three cities is lower revenue per trip. Only 26% is fewer trips."
 - "Three decisions. One: in New York and Chicago, grow revenue per trip by winning longer trips, like airport and cross-town rides, not by raising prices. Two: in Houston and LA, protect volume by keeping drivers. Trips track active drivers almost one for one. Three: don't fund city-specific payment or cancellation fixes, because those rates are the same everywhere."
 
-**3 · Where the gap comes from (35 sec)**
+**3 · Where the gap comes from (28 sec)**
 - "New York runs *more* trips than Houston, 4,836 to 4,432, and still trails by $46,000. It collects $28.33 a trip against Houston's $41.37."
 - "LA is the mirror image: the highest revenue per trip, $42.93, but the fewest trips."
 - "The split is exact: the volume part plus the per-trip part equals the gap to the penny."
 
-**4 · Why (40 sec): partner**
+**4 · Why (37 sec): partner**
 - "The obvious guess is that some cities charge more. They don't. All 20,000 trips follow one formula: $2.50 plus $1.10 a kilometer plus 20 cents a minute, times surge. Zero mismatches."
 - "Hold trip length constant and the four city lines sit on top of each other."
 - "What differs is the mix. About 45% of Chicago trips and 41% of New York trips are under 10 km, against 25% in Houston and 11% in LA. **The lever is trip mix, not price.**"
@@ -51,22 +53,32 @@
 - "Model C adds distance times surge, because surge multiplies the whole fare: R² of 0.903, and **0.906 on 3,365 trips the model never saw**, a typical error of about $8."
 - "Every predictor is known when the ride is requested. Fare, duration and payment status are excluded as leakage. OLS is solved by hand from the normal equations, with HC3 robust standard errors."
 
-**6 · Rigor (30 sec): data leader**
+**6 · Rigor (43 sec): data leader**
 - "We ruled out payment failures and cancellations: 2.5–2.9% and 14–16% in every city, with Cramér's V under 0.02. Since this is the full population, I lead with effect sizes, not p-values."
 - "We reproduced the instructor's baseline first: 16,827 trips, $35.93 mean fare, $26.44 SD. 52 of 52 automated checks pass, and a blind Devil's Advocate agent recomputed everything without seeing my pipeline. It caught my first wrong story, that New York and Chicago charge more."
 - "Limits: this is gross revenue, not profit. Distance stands in for the upfront route estimate. The data covers 30 months."
 
-**7 · Next steps (30 sec): partner**
+**7 · Next steps (42 sec): partner**
 - "Days 1–30: pilot airport and cross-town promotions in New York and Chicago, and start a driver retention and onboarding push in Houston and LA."
 - "Days 31–60: read the pilot against matched control zones and scale what works. Keep one price list, and A/B test any price change."
 - "Days 61–90: add driver-pay and cost data so the next review is about profit."
 - "Why drivers matter: over the 30 months, each active driver brought in about $1,950 in Houston and LA and about $1,400 in New York and Chicago."
 
-**8 · Stewardship (20 sec)**
+**8 · Stewardship (25 sec)**
 "The Parable of the Talents is about putting resources where they bear fruit, and that's what this analysis does. Proverbs 11:1 calls for an honest balance, and we found one transparent fare formula for every rider. Behind every trip is a driver earning a living, so growth should come from more good trips for them."
 
-**9 · Close (20 sec)**
+**9 · Close (23 sec)**
 "Houston wins on longer trips, not higher prices. Grow trip length in New York and Chicago, protect driver supply in Houston and LA, and keep one price list. Happy to take questions. Every table is in the appendix."
+
+## Pacing for 5 minutes
+- **Speed:** about 140 words a minute. Pause after each bolded number; that's what people remember.
+- **Checkpoints:** be on slide 4 by 1:30, slide 6 by 2:50 and slide 8 by 4:15.
+- **Running long?** Cut in this order:
+  1. The LA sentence on slide 3 (saves about 8 seconds).
+  2. The leakage sentence on slide 5 (about 10 seconds). Save it for Q&A.
+  3. The driver-value sentence on slide 7 (about 10 seconds). It's on the slide anyway.
+- **Running short?** On slide 4, add: "A 20–25 km trip earns about $43–45 in every city."
+- **Never cut:** the three decisions on slide 2, the R² ladder on slide 5, and the close.
 
 ## Q&A by audience
 
