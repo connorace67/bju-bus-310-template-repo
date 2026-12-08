@@ -1,6 +1,6 @@
 # Final Presentation: Talking Points (3–5 minutes)
 
-**Deck:** [`BUS310_Final_Presentation.pptx`](BUS310_Final_Presentation.pptx). It has 9 presentation slides plus an 11-slide appendix. Every chart and table is native PowerPoint and editable, and the same talking points are in each slide's speaker notes.
+**Deck:** [`BUS310_Final_Presentation.pptx`](BUS310_Final_Presentation.pptx): the 9 slides you present. **Backup:** [`BUS310_Appendix_Data_Tables.pptx`](BUS310_Appendix_Data_Tables.pptx): 12 slides holding every data table and chart (A1–A11), for Q&A and the grader. Every chart and table in both files is native PowerPoint and editable, and the talking points are in each slide's speaker notes.
 
 **The one sentence to land:** Houston collects the most, $183,343, and 74% of the other cities' gap to it is lower revenue per trip. That gap comes from shorter trips, not different prices.
 
@@ -68,7 +68,7 @@ The script is about 680 words. At a steady 140 words a minute it runs about 4:50
 "The Parable of the Talents is about putting resources where they bear fruit, and that's what this analysis does. Proverbs 11:1 calls for an honest balance, and we found one transparent fare formula for every rider. Behind every trip is a driver earning a living, so growth should come from more good trips for them."
 
 **9 · Close (23 sec)**
-"Houston wins on longer trips, not higher prices. Grow trip length in New York and Chicago, protect driver supply in Houston and LA, and keep one price list. Happy to take questions. Every table is in the appendix."
+"Houston wins on longer trips, not higher prices. Grow trip length in New York and Chicago, protect driver supply in Houston and LA, and keep one price list. Happy to take questions. Every table is in the appendix file."
 
 ## Pacing for 5 minutes
 - **Speed:** about 140 words a minute. Pause after each bolded number; that's what people remember.

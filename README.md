@@ -35,7 +35,8 @@
 
 ## Presentation
 
-- **Final PowerPoint (editable, 9 slides + 11-slide appendix):** [`presentation/BUS310_Final_Presentation.pptx`](presentation/BUS310_Final_Presentation.pptx). Every chart and table is native PowerPoint, built from `data/` by [`presentation/build_deck.js`](presentation/build_deck.js), with speaker notes on every slide.
+- **Final PowerPoint (editable, 9 slides, 5 minutes):** [`presentation/BUS310_Final_Presentation.pptx`](presentation/BUS310_Final_Presentation.pptx), with speaker notes on every slide.
+- **Appendix (every data table and chart, 12 slides):** [`presentation/BUS310_Appendix_Data_Tables.pptx`](presentation/BUS310_Appendix_Data_Tables.pptx). Both are native PowerPoint, built from `data/` by [`presentation/build_deck.js`](presentation/build_deck.js) (`main` or `appendix` mode).
 - **Talking points for executives, the data leader and partners:** [`presentation/talking_points.md`](presentation/talking_points.md)
 - Earlier versions: [online slide deck](https://claude.ai/artifact/8bHxQ72D7DkSDFHVjSGWUL) and [first-draft talking points](docs/presentation_talking_points.md)
 - **Interactive dashboard:** `streamlit run app.py` (live link above once deployed). Eight tabs: overview, revenue by city, gap decomposition, trip length, regression, what didn't matter, data quality, method & AI disclosure. It reads only the result files in `data/` and never opens the database.

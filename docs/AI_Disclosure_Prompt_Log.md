@@ -94,3 +94,6 @@ All three match. It also compares the database with the course reference sheet: 
 
 **Prompt 25:** "ok we want this to be able to present in about 5 min"
 **What Claude did:** Counted the script: 679 words, about 4:50 at 140 words a minute. The old per-slide timings undercounted (slide 6 had 107 words in 30 seconds). Re-timed every slide to a 5:00 run of show, in both `presentation/talking_points.md` and the deck's speaker notes. Added a pacing section with checkpoints, cuts to make if running long, a line to add if running short, and what never to cut. Rebuilt and revalidated the PowerPoint. No content or numbers changed.
+
+**Prompt 26:** "ok but the slides have 21 pages"
+**What Claude did:** Split the deck in two. `presentation/BUS310_Final_Presentation.pptx` now holds only the 9 slides presented in 5 minutes. `presentation/BUS310_Appendix_Data_Tables.pptx` holds the 12 backup slides with every data table and chart. `build_deck.js` takes a `main` or `appendix` argument. Both files pass validation. No content or numbers changed. Updated the README and the talking points to point to both files.

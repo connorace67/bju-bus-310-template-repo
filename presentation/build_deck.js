@@ -1,6 +1,6 @@
 // Builds the BUS 310 final presentation as an editable .pptx.
 // Every chart and table is native PowerPoint, filled from the analysis outputs in data/.
-// Usage: node build_deck.js <repo_root> <out.pptx>
+// Usage: node build_deck.js <repo_root> <out.pptx> [main|appendix|all]
 const fs = require("fs");
 const path = require("path");
 const pptxgen = require("pptxgenjs");
@@ -43,7 +43,7 @@ const HEX = { ink: "1B1F2A", navy: "14213D", muted: "5B6170", grid: "E3E6EC", ti
 
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE"; // 13.33 x 7.5 in
-pres.title = "Which City Drives RideShare Revenue, and Why?";
+pres.title = (process.argv[4] === "appendix") ? "Appendix: every table and chart" : "Which City Drives RideShare Revenue, and Why?";
 pres.author = "Connor Hairgrove";
 pres.subject = "BUS 310 Final Project";
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
@@ -150,6 +150,8 @@ const fareTrips = fareChk.reduce((s, r) => s + +r.n_trips, 0);
 const kmHL = (+byCity["Houston"].avg_distance_km + +byCity["Los Angeles"].avg_distance_km) / 2;
 const kmNC = (+byCity["New York"].avg_distance_km + +byCity["Chicago"].avg_distance_km) / 2;
 
+const MODE = process.argv[4] || "all"; // "main", "appendix" or "all"
+if (MODE !== "appendix") {
 // ================= MAIN DECK =================
 pres.addSection({ title: "Presentation" });
 
@@ -408,10 +410,13 @@ pres.addSection({ title: "Presentation" });
     "[4:37–5:00] CLOSE",
     "Houston collects the most — $183,343 — and about three-quarters of the gap to it is lower revenue per trip, driven by shorter trips, not different prices.",
     "Decision: grow trip length in New York and Chicago, protect driver supply in Houston and LA, keep one honest price list.",
-    "Thank you — happy to take questions. (Q&A backup: appendix slides A1–A11 hold every table and chart.)",
+    "Thank you — happy to take questions. (Q&A backup: the separate appendix file, BUS310_Appendix_Data_Tables.pptx, holds every table and chart, A1–A11.)",
   ]);
 }
 
+}
+
+if (MODE !== "main") {
 // ================= APPENDIX =================
 pres.addSection({ title: "Appendix" });
 {
@@ -577,6 +582,8 @@ pres.addSection({ title: "Appendix" });
     { x: 0.6, y: 1.5, w: 12.1, fontSize: 14, rowH: 0.45, name: "Table: rates with CIs" });
   txt(s, "Wilson score intervals, computed by hand. Every city's interval overlaps the others. Source: data/rates_by_city.csv.", { x: 0.6, y: 4.2, w: 12.1, h: 0.5, fontSize: 12, color: C.text1, objectName: "A11 note" });
   note(s, ["Rates and intervals back the 'what we ruled out' slide."]);
+}
+
 }
 
 (async () => {
