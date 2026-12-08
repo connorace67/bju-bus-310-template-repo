@@ -35,8 +35,9 @@
 
 ## Presentation
 
-- **Slide deck (12 slides, speaker notes included):** [Which City Drives RideShare Revenue, and Why?](https://claude.ai/artifact/8bHxQ72D7DkSDFHVjSGWUL)
-- **Speaker script, run of show and Q&A prep:** [`docs/presentation_talking_points.md`](docs/presentation_talking_points.md)
+- **Final PowerPoint (editable, 9 slides + 11-slide appendix):** [`presentation/BUS310_Final_Presentation.pptx`](presentation/BUS310_Final_Presentation.pptx). Every chart and table is native PowerPoint, built from `data/` by [`presentation/build_deck.js`](presentation/build_deck.js), with speaker notes on every slide.
+- **Talking points for executives, the data leader and partners:** [`presentation/talking_points.md`](presentation/talking_points.md)
+- Earlier versions: [online slide deck](https://claude.ai/artifact/8bHxQ72D7DkSDFHVjSGWUL) and [first-draft talking points](docs/presentation_talking_points.md)
 - **Interactive dashboard:** `streamlit run app.py` (live link above once deployed). Eight tabs: overview, revenue by city, gap decomposition, trip length, regression, what didn't matter, data quality, method & AI disclosure. It reads only the result files in `data/` and never opens the database.
 - To present from this repo instead, follow the README top to bottom: the answer, then the charts, the pipeline, the results and the rubric map.
 
