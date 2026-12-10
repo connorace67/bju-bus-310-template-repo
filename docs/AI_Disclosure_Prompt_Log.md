@@ -120,3 +120,16 @@ Re-checked the hard-coded figures in the slides and notes against `data/results.
 - **Stewardship:** short phrases.
 
 Moved everything taken off the slides to four new appendix slides: A12 revenue by city, A13 $ per trip by distance band, A14 coefficients by model, A15 the 90-day plan and driver value. The appendix is now 16 slides. The full script stays in the speaker notes. Previewed the slides and fixed text that wrapped or overlapped. Both files pass validation. No numbers changed.
+
+**Prompt 29:** (attached the BUS 310 Presentation Prep Guide and the judging rubric, with no added text)
+**What Claude did:** Took the attachments as a request to align the presentation with both documents. Restructured the deck to the guide's order: hook and question, data, method, key output, assumptions, interpretation, recommendation, limits. It is now 12 slides. Additions:
+- **Slide 1:** the decision-maker and the decision.
+- **Data slide:** the source, one row = one completed trip, 20,000 → 16,827, and 0 rows lost in joins.
+- **Uncertainty on the model slide:** +$1.69 per km (95% CI $1.67–$1.70); Houston vs Chicago for the same trip −$0.17 (95% CI −$0.54 to +$0.20); about an $8 typical miss on unseen trips.
+- **Assumptions table:** assumption → how checked → result for data quality, linearity, equal spread, collinearity, normality and chi-square expected counts. The VIF, curvature and zone-type evidence comes from the Devil's Advocate report.
+- **Pilots:** each names who acts and which slides back it.
+- **Limits slide:** profit, cause, and a possible confounder.
+- **Stewardship:** adds the course verse, 1 Kings 3:9.
+- **Charts:** every chart has a title, axis units and the time window.
+
+Trimmed the speaker notes to about 640 words (about 4:50). Rewrote `presentation/talking_points.md`: titles-only story, 3- and 5-minute versions, assumption sentences, plain-language interpretations, the what → so what → now what ladder, and answers to every judge question. Filled in the guide's notes template (`presentation/presentation_notes.md`). Both decks pass validation, and every slide was rendered and checked.

@@ -6,12 +6,12 @@ Status checked on December 10, 2026 against the instructor's final-check form. "
 |---|---|---|---|
 | 1 | Team members | Connor Hairgrove (individual project) | — |
 | 2 | Central question | Written | Slides 1 and 3; README header |
-| 3 | One central question + 2–5 branches, each changes the answer | **Done** | Slide 3: three branches, each with a "Changed the answer" line |
-| 4 | At least one branch makes a prediction | **Done** | Branch 1: linear regression tested on 3,365 held-out trips (test R² 0.906); slide 6 |
+| 3 | One central question + 2–5 branches, each changes the answer | **Done** | Slide 4: three branches with their results; slide 1 names the question and who needs it |
+| 4 | At least one branch makes a prediction | **Done** | Branch 1: linear regression tested on 3,365 held-out trips; slide 7 shows R², 95% intervals and the typical miss |
 | 5 | One-sentence headline | **Done** | Slide 2 title; first line of `talking_points.md` |
-| 6 | Recommendation fits the evidence (pilot or test, not a rollout) | **Done** | Slides 2 and 8: two 60-day pilots against control zones; "test first, don't roll out" |
-| 7 | Can explain where numbers came from and how data was filtered | **Done** | Appendix A1 row flow (20,000 → 16,827); `queries/`; slide 7 notes |
-| 8 | Can name the assumptions | **Done** | Slide 7 "Assumptions" box |
+| 6 | Recommendation fits the evidence (pilot or test, not a rollout) | **Done** | Slide 9: two 60-day pilots against control zones, each naming who acts and which slides back it |
+| 7 | Can explain where numbers came from and how data was filtered | **Done** | Slide 3 (source, one row = one trip, 20,000 → 16,827, 0 rows lost in joins); appendix A1 |
+| 8 | Can name the assumptions | **Done** | Slide 8: assumption → how checked → result for each method; full sentences in `talking_points.md` |
 | 9 | Every number and chart matches our results | **Done** | Deck built from `data/` by `build_deck.js`; hard-coded figures re-checked against `results.json`. Two mismatches found and fixed: RMSE $8.33, not $8.34; gap total $70,635 everywhere |
 | 10 | Can read the key output in plain English | Practice | "Reading the key output in plain English" in `talking_points.md` |
 | 11 | Answer in 5 seconds; titles tell the story read alone | **Done** | Slide 2 shows the answer as three big numbers and one line; every slide has one idea, a finding as its title, and almost no other text |
@@ -25,3 +25,11 @@ Status checked on December 10, 2026 against the instructor's final-check form. "
 | 19 | Can explain the board and take a judge's question | **You** | Q&A by audience in `talking_points.md` |
 | 20 | Rehearsed likely judge questions | **You** | Same Q&A section |
 | 21 | EXP Reflection Paper due Dec 17, 9:30 AM | **You** | — |
+
+**Also aligned with the Presentation Prep Guide and judging sheet:**
+- The slides follow the guide's order: hook, data, method, key output, assumptions, interpretation, recommendation, limits.
+- The key output includes uncertainty: 95% confidence intervals and the error on unseen trips.
+- Slide 10 covers limits and a possible confounder, and says how we'd find out.
+- Every chart has a title, axis units and the time window.
+- There is a 3-minute version as well as the 5-minute one.
+- Every judge question has an answer prepared, and the notes template is filled in (`presentation_notes.md`).
