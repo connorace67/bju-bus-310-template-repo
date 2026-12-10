@@ -97,3 +97,16 @@ All three match. It also compares the database with the course reference sheet: 
 
 **Prompt 26:** "ok but the slides have 21 pages"
 **What Claude did:** Split the deck in two. `presentation/BUS310_Final_Presentation.pptx` now holds only the 9 slides presented in 5 minutes. `presentation/BUS310_Appendix_Data_Tables.pptx` holds the 12 backup slides with every data table and chart. `build_deck.js` takes a `main` or `appendix` argument. Both files pass validation. No content or numbers changed. Updated the README and the talking points to point to both files.
+
+## Session 5 (2026-12-10)
+**Prompt 27:** (attached the instructor's final-check form) "make sure everything fits this critera"
+**What Claude did:** Checked the deck, repo and disclosure against all 21 items and changed the 5-minute deck to match:
+- Added a slide that sets out the central question and the three branches, each with its method, finding and how it changed the answer.
+- Reworded the recommendation as two 60-day pilots measured against control zones ("test first, don't roll out").
+- Added an explicit Assumptions box on the rigor slide.
+- Rewrote every slide title as a finding.
+- Replaced legends with direct labels and kept every bar chart starting at zero.
+- Recolored so grey is context and orange marks only the data that proves each title.
+- Rounded falsely precise figures.
+
+Re-checked the hard-coded figures in the slides and notes against `data/results.json` and fixed two mismatches: an RMSE note said $8.34 instead of $8.33, and one total was rounded to $70,634 in one place and $70,635 in another. The deck is now 10 slides. Re-timed the script to 4:55 and rewrote `presentation/talking_points.md`. Added `presentation/final_checklist.md`, listing each item's status and where to see it, and updated `AI_DISCLOSURE.md` to cover the presentation files. Items only Connor can do (submitting, rehearsing, the reflection paper) are marked as his.
