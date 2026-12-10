@@ -110,3 +110,13 @@ All three match. It also compares the database with the course reference sheet: 
 - Rounded falsely precise figures.
 
 Re-checked the hard-coded figures in the slides and notes against `data/results.json` and fixed two mismatches: an RMSE note said $8.34 instead of $8.33, and one total was rounded to $70,634 in one place and $70,635 in another. The deck is now 10 slides. Re-timed the script to 4:55 and rewrote `presentation/talking_points.md`. Added `presentation/final_checklist.md`, listing each item's status and where to see it, and updated `AI_DISCLOSURE.md` to cover the presentation files. Items only Connor can do (submitting, rehearsing, the reflection paper) are marked as his.
+
+**Prompt 28:** "make this less about throwing in a ton of words and something that anyone can see and know exactly what were trying to convey"
+**What Claude did:** Redesigned the 10 presented slides around one idea each: a title stating the finding, one chart or big number proving it, and almost no body text. Specific changes:
+- **Answer slide:** three big numbers ($183K, 74%, 22 vs 14 km) and a single line, "Recommendation: pilot first, don't roll out".
+- **Branches:** three simple cards ("Explains 90%", "No difference", "No difference").
+- **One chart per slide:** the gap chart alone, average trip length beside a big "0 price differences", and an R² ladder (7% → 81% → 90%) in place of the coefficient chart.
+- **Next steps:** two pilot cards in place of the 90-day table.
+- **Stewardship:** short phrases.
+
+Moved everything taken off the slides to four new appendix slides: A12 revenue by city, A13 $ per trip by distance band, A14 coefficients by model, A15 the 90-day plan and driver value. The appendix is now 16 slides. The full script stays in the speaker notes. Previewed the slides and fixed text that wrapped or overlapped. Both files pass validation. No numbers changed.

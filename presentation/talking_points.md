@@ -1,6 +1,8 @@
 # Final Presentation: Talking Points (5 minutes)
 
-**Deck:** [`BUS310_Final_Presentation.pptx`](BUS310_Final_Presentation.pptx), the 10 slides you present. **Backup:** [`BUS310_Appendix_Data_Tables.pptx`](BUS310_Appendix_Data_Tables.pptx), 12 slides holding every data table and chart (A1–A11), for Q&A and the grader. Every chart and table in both files is native, editable PowerPoint, and this script is in each slide's speaker notes.
+**Deck:** [`BUS310_Final_Presentation.pptx`](BUS310_Final_Presentation.pptx), the 10 slides you present. **Backup:** [`BUS310_Appendix_Data_Tables.pptx`](BUS310_Appendix_Data_Tables.pptx), 16 slides holding every data table and chart (A1–A15), for Q&A and the grader. Every chart and table in both files is native, editable PowerPoint, and this script is in each slide's speaker notes.
+
+**Design rule:** one idea per slide: a title that states the finding, one chart or big number that proves it, almost no other text. Anyone should get each slide in 5 seconds. The details are in your voice and in the appendix.
 
 **Headline (one sentence):** Houston collects the most, $183,343, and 74% of the other cities' gap to it is lower revenue per trip, driven by shorter trips, not different prices, so we recommend two pilots rather than a company-wide change.
 
@@ -41,13 +43,13 @@ The script is about 670 words: roughly 4:50 at 140 words a minute, leaving a few
 "We answered it with three branches. Branch one is our prediction: a linear regression trained on 13,462 trips and tested on 3,365 it never saw. Branches two and three are chi-square tests on payment failures and cancellations. Each one moved the answer. The regression showed the gap is trip length, and the two tests ruled out collections and cancellations as causes."
 
 **4 · Where the gap comes from (28 sec)**
-"New York runs more trips than Houston, 4,836 to 4,432, yet ranks third. It collects $28.33 a trip against $41.37, a $60,422 per-trip gap. LA is the mirror image: the most per trip, the fewest trips. The two pieces add up to each city's gap exactly."
+"Each bar is one city's gap to Houston: orange is fewer dollars per trip, grey is number of trips. New York runs more trips than Houston, 4,836 to 4,432, yet ranks third. It collects $28.33 a trip against $41.37, a $60,422 per-trip gap. LA is the mirror image: the most per trip, the fewest trips. The two pieces add up to each city's gap exactly."
 
 **5 · Why (33 sec): partner**
 "The obvious guess is that some cities charge more. They don't. All 20,000 trips follow one formula: $2.50 plus $1.10 a kilometer plus 20 cents a minute, times surge. Zero mismatches. Hold distance constant and the four city lines sit on top of each other. The difference is mix: 45% of Chicago trips and 41% of New York trips are under 10 km, against 25% in Houston and 11% in LA."
 
 **6 · The prediction (42 sec): data leader**
-"Model A uses city alone: an R² of 0.07, and Houston and LA look $13 to $15 a trip richer than Chicago. Model B adds distance and surge: R² 0.81, and those premiums fall under a dollar. Model C adds distance times surge, because surge multiplies the whole fare: R² 0.90, and 0.91 on the held-out trips, with a typical error of about $8. Every predictor is known when a ride is requested. Fare, duration and payment status were left out as leakage."
+"These bars show how much of revenue per trip each model explains. Model A uses city alone: an R² of 0.07, and Houston and LA look $13 to $15 a trip richer than Chicago. Model B adds distance and surge: R² 0.81, and those premiums fall under a dollar. Model C adds distance times surge, because surge multiplies the whole fare: R² 0.90, and 0.91 on the held-out trips, with a typical error of about $8. Every predictor is known when a ride is requested. Fare, duration and payment status were left out as leakage."
 
 **7 · Rigor and assumptions (40 sec): data leader**
 "Payment failures, 2.5 to 2.9%, and cancellations, 14 to 16%, are the same in every city: Cramér's V under 0.02. Our assumptions: failed or refunded payments count as zero, a trip belongs to its pickup city, distance stands for the upfront route estimate, and this is every trip from January 2022 to June 2024, not a sample. We reproduced the instructor's baseline, passed 52 of 52 checks, and a separate AI agent recomputed every number blind."

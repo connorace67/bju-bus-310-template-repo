@@ -14,8 +14,8 @@ Status checked on December 10, 2026 against the instructor's final-check form. "
 | 8 | Can name the assumptions | **Done** | Slide 7 "Assumptions" box |
 | 9 | Every number and chart matches our results | **Done** | Deck built from `data/` by `build_deck.js`; hard-coded figures re-checked against `results.json`. Two mismatches found and fixed: RMSE $8.33, not $8.34; gap total $70,635 everywhere |
 | 10 | Can read the key output in plain English | Practice | "Reading the key output in plain English" in `talking_points.md` |
-| 11 | Answer in 5 seconds; titles tell the story read alone | **Done** | Slide 2 stat cards; every slide title is a full-sentence finding |
-| 12 | Labels directly on charts; bar charts start at zero | **Done** | Value labels on every bar; no chart legends; every bar axis starts at $0 or 0% |
+| 11 | Answer in 5 seconds; titles tell the story read alone | **Done** | Slide 2 shows the answer as three big numbers and one line; every slide has one idea, a finding as its title, and almost no other text |
+| 12 | Labels directly on charts; bar charts start at zero | **Done** | Value labels on every bar; no chart legends (a two-word color key beside the one stacked chart); every bar axis starts at $0 or 0% |
 | 13 | Color highlights only the data that proves the title | **Done** | Grey for context, orange for the proof: New York's rank, the per-trip effect, the final model, short-trip shares, Houston/LA driver value |
 | 14 | No falsely precise numbers | **Done** | Presentation slides use whole % and 2-decimal R²; appendix trimmed to 2–3 decimals |
 | 15 | Materials submitted (.pptx or URL) | **You** | Submit `BUS310_Final_Presentation.pptx` (and the appendix file) |

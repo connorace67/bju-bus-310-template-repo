@@ -152,278 +152,233 @@ const kmNC = (+byCity["New York"].avg_distance_km + +byCity["Chicago"].avg_dista
 
 // ================= MAIN DECK =================
 const MODE = process.argv[4] || "all"; // "main", "appendix" or "all"
-if (MODE !== "appendix") {
-pres.addSection({ title: "Presentation" });
 const GREY = "B8BEC9", DGREY = "6B7383", ORANGE = "E8641E", NAVY = "14213D";
 const pct0 = (x) => Math.round(100 * +x) + "%";
+const big = { fontSize: 15, catAxisLabelFontSize: 16, valAxisLabelFontSize: 13, dataLabelFontSize: 16, titleFontSize: 16 };
+if (MODE !== "appendix") {
+pres.addSection({ title: "Presentation" });
 
 // 1. Title
 {
   const s = pres.addSlide({ masterName: "Title Dark", sectionTitle: "Presentation" });
   s.addText("Houston wins on longer trips, not higher prices", { placeholder: "title" });
-  s.addText("Central question: which of the four cities generates the most collected revenue from completed trips, and how much of the gap comes from trip volume versus revenue per trip?\nBUS 310 Final Project · Connor Hairgrove · December 2026", { placeholder: "body" });
+  s.addText("Which city earns the most, and why?\nConnor Hairgrove · BUS 310 · December 2026", { placeholder: "body" });
   note(s, [
     "[0:00–0:15] OPEN",
     "Our question: which of four cities brings in the most collected revenue, and is the gap about trip volume or revenue per trip? Short answer: Houston, $183,343, 31% of the total, and it wins on longer trips, not higher prices.",
   ]);
 }
 
-// 2. The answer
+// 2. The answer in three numbers
 {
   const s = pres.addSlide({ masterName: "Content", sectionTitle: "Presentation" });
-  s.addText("Houston leads on longer trips, not higher prices, so we recommend two pilots", { placeholder: "title" });
+  s.addText("The answer in three numbers", { placeholder: "title" });
   const stats = [
-    ["$183,343", "Houston collected revenue, #1 of 4", pct0(byCity["Houston"].revenue_share) + " of " + money0(total) + " collected"],
-    [Math.round(perTripShare * 100) + "%", "of the " + money0(Math.abs(gapTotal)) + " gap to Houston", "is lower revenue per trip, not fewer trips"],
-    [kmHL.toFixed(0) + " vs " + kmNC.toFixed(0), "km per trip: Houston & LA vs NY & Chicago", "one fare formula in every city: " + fareMismatch + " mismatches in " + int(fareTrips) + " trips"],
+    ["$183K", "Houston's revenue", "#1 of 4 cities"],
+    [Math.round(perTripShare * 100) + "%", "of the gap is $ per trip", "not number of trips"],
+    [kmHL.toFixed(0) + " vs " + kmNC.toFixed(0), "km per trip", "Houston & LA vs NY & Chicago"],
   ];
   stats.forEach((st, i) => {
     const x = 0.6 + i * 4.1;
-    card(s, x, 1.6, 3.85, 2.55, HEX.tint, "Stat card " + (i + 1));
-    txt(s, st[0], { x: x + 0.3, y: 1.85, w: 3.3, h: 0.95, fontSize: 48, bold: true, color: C.accent1, fontFace: "Arial", objectName: "Stat value " + (i + 1) });
-    txt(s, st[1], { x: x + 0.3, y: 2.85, w: 3.3, h: 0.6, fontSize: 16, bold: true, color: C.text1, objectName: "Stat label " + (i + 1) });
-    txt(s, st[2], { x: x + 0.3, y: 3.45, w: 3.3, h: 0.6, fontSize: 14, color: C.text1, objectName: "Stat detail " + (i + 1) });
+    card(s, x, 1.6, 3.85, 3.6, HEX.tint, "Stat card " + (i + 1));
+    txt(s, st[0], { x: x + 0.2, y: 2.0, w: 3.45, h: 1.3, fontSize: 54, bold: true, color: C.accent1, fontFace: "Arial", align: "center", objectName: "Stat value " + (i + 1) });
+    txt(s, st[1], { x: x + 0.2, y: 3.45, w: 3.45, h: 0.6, fontSize: 22, bold: true, color: C.text2, align: "center", objectName: "Stat label " + (i + 1) });
+    txt(s, st[2], { x: x + 0.2, y: 4.1, w: 3.45, h: 0.6, fontSize: 16, color: C.text1, align: "center", objectName: "Stat detail " + (i + 1) });
   });
-  card(s, 0.6, 4.45, 12.1, 2.2, HEX.navy, "Recommendation box");
-  txt(s, [
-    { text: "Recommendation: test first, don't roll out company-wide", options: { bold: true, fontSize: 18, color: C.background1, breakLine: true } },
-    { text: "60-day pilot of airport and cross-town promotions in selected New York and Chicago zones; scale only if $ per trip beats matched control zones.", options: { bullet: true, fontSize: 15, color: C.background1, breakLine: true } },
-    { text: "60-day driver-retention pilot in Houston and LA; trips track active drivers almost one for one (r = " + num(R.r_drivers_trips, 2) + ").", options: { bullet: true, fontSize: 15, color: C.background1, breakLine: true } },
-    { text: "No city-specific price, payment or cancellation changes: prices are identical and those rates don't differ by city.", options: { bullet: true, fontSize: 15, color: C.background1 } },
-  ], { x: 0.95, y: 4.62, w: 11.4, h: 1.95, paraSpaceAfter: 5, objectName: "Recommendation" });
+  card(s, 0.6, 5.55, 12.1, 1.1, HEX.navy, "Recommendation box");
+  txt(s, "Recommendation: pilot first, don't roll out", { x: 0.9, y: 5.55, w: 11.5, h: 1.1, fontSize: 26, bold: true, color: C.background1, align: "center", valign: "middle", objectName: "Recommendation" });
   note(s, [
     "[0:15–0:50] THE ANSWER — EXECUTIVES",
+    "Houston collected $183,343, number one of four.",
     "74% of the $146,636 gap between Houston and the other three cities is lower revenue per trip; only 26% is fewer trips.",
-    "Houston and LA trips average 22 km, New York and Chicago 14, and every city uses the same fare formula.",
-    "So we recommend tests, not a rollout: a 60-day pilot of airport and cross-town promotions in New York and Chicago, and a driver-retention pilot in Houston and LA. No city-specific price, payment or cancellation changes.",
+    "Why: Houston and LA trips average 22 km, New York and Chicago 14 — and every city charges the same.",
+    "So we recommend tests, not a rollout: two 60-day pilots, which I'll show at the end.",
   ]);
 }
 
 // 3. One question, three branches
 {
   const s = pres.addSlide({ masterName: "Content", sectionTitle: "Presentation" });
-  s.addText("One question, three branches: each one moved the answer", { placeholder: "title" });
-  card(s, 0.6, 1.5, 12.1, 0.95, HEX.navy, "Central question box");
-  txt(s, [{ text: "Central question  ", options: { bold: true, color: C.background1 } },
-    { text: "Which city generates the most collected revenue, and how much of the gap is trip volume versus revenue per trip?", options: { color: C.background1 } }],
-    { x: 0.9, y: 1.62, w: 11.5, h: 0.75, fontSize: 16, valign: "middle", objectName: "Central question" });
+  s.addText("Three questions we tested, one that mattered", { placeholder: "title" });
   const br = [
-    ["Branch 1 · Prediction", "Do trip length and surge predict revenue per trip, and does a city gap remain?", "Linear regression, tested on 3,365 held-out trips",
-      "R² " + num(fitBy.C.r2, 2) + " (test " + num(fitBy.C.test_r2, 2) + "). City premium falls from $13–15 to under $1.", "The gap is trip length, not the city or its prices."],
-    ["Branch 2", "Do payment failures differ by city?", "Chi-square test of independence",
-      "No: 2.5–2.9% in every city (p = " + num(R.chi2_payment.p, 2) + ").", "Rules out collections; no city-specific payment fix."],
-    ["Branch 3", "Do cancellations differ by city?", "Chi-square test of independence",
-      "No: 14–16% in every city (p = " + num(R.chi2_cancel.p, 2) + ").", "Volume gaps track driver supply (r = " + num(R.r_drivers_trips, 2) + "), not lost requests."],
+    ["Trip length & surge", "Linear regression (prediction)", "Explains 90%", "of revenue per trip", true],
+    ["Payment failures", "Chi-square test", "No difference", "2.5–2.9% in every city", false],
+    ["Cancellations", "Chi-square test", "No difference", "14–16% in every city", false],
   ];
   br.forEach((b, i) => {
     const x = 0.6 + i * 4.1;
-    card(s, x, 2.7, 3.85, 4.0, HEX.tint, "Branch card " + (i + 1));
-    txt(s, [
-      { text: b[0], options: { bold: true, fontSize: 16, color: i === 0 ? C.accent1 : C.text2, breakLine: true } },
-      { text: b[1], options: { fontSize: 14, bold: true, color: C.text1, breakLine: true } },
-      { text: " ", options: { fontSize: 6, breakLine: true } },
-      { text: "Method: ", options: { bold: true, fontSize: 13, color: C.text1 } }, { text: b[2], options: { fontSize: 13, color: C.text1, breakLine: true } },
-      { text: "Found: ", options: { bold: true, fontSize: 13, color: C.text1 } }, { text: b[3], options: { fontSize: 13, color: C.text1, breakLine: true } },
-      { text: "Changed the answer: ", options: { bold: true, fontSize: 13, color: C.accent1 } }, { text: b[4], options: { fontSize: 13, color: C.text1 } },
-    ], { x: x + 0.25, y: 2.88, w: 3.35, h: 3.7, paraSpaceAfter: 4, objectName: "Branch text " + (i + 1) });
+    card(s, x, 1.6, 3.85, 4.6, b[4] ? HEX.navy : HEX.tint, "Branch card " + (i + 1));
+    const fg = b[4] ? C.background1 : C.text2;
+    txt(s, "Branch " + (i + 1), { x: x + 0.3, y: 1.85, w: 3.25, h: 0.4, fontSize: 14, bold: true, color: b[4] ? "F59A62" : DGREY, objectName: "Branch label " + (i + 1) });
+    txt(s, b[0], { x: x + 0.3, y: 2.3, w: 3.25, h: 0.6, fontSize: 24, bold: true, color: fg, objectName: "Branch name " + (i + 1) });
+    txt(s, b[1], { x: x + 0.3, y: 2.95, w: 3.25, h: 0.45, fontSize: 14, color: b[4] ? "C9CEDA" : C.text1, objectName: "Branch method " + (i + 1) });
+    txt(s, b[2], { x: x + 0.3, y: 3.9, w: 3.25, h: 0.8, fontSize: 32, bold: true, color: b[4] ? "F59A62" : DGREY, objectName: "Branch result " + (i + 1) });
+    txt(s, b[3], { x: x + 0.3, y: 4.75, w: 3.25, h: 0.5, fontSize: 16, color: b[4] ? C.background1 : C.text1, objectName: "Branch detail " + (i + 1) });
   });
+  txt(s, "Answer: the gap is trip length, not prices, payments or cancellations", { x: 0.6, y: 6.3, w: 12.1, h: 0.45, fontSize: 18, bold: true, color: C.text2, align: "center", objectName: "Branch takeaway" });
   note(s, [
     "[0:50–1:20] BRANCHES — DATA LEADER",
-    "We answered it with three branches. Branch one is our prediction: a linear regression on 13,462 trips, tested on 3,365 it never saw.",
-    "Branches two and three are chi-square tests on payment failures and cancellations.",
-    "Each one moved the answer: the regression showed the gap is trip length, and the two tests ruled out collections and cancellations as causes.",
+    "We tested three branches. Branch one is our prediction: a linear regression trained on 13,462 trips and tested on 3,365 it never saw. Trip length and surge explain 90% of revenue per trip.",
+    "Branches two and three are chi-square tests: payment failures (p = " + num(R.chi2_payment.p, 2) + ") and cancellations (p = " + num(R.chi2_cancel.p, 2) + ") are the same in every city, so they don't explain the gap.",
+    "Each branch moved the answer: one pointed to trip length, two ruled out other causes.",
   ]);
 }
 
-// 4. Where the gap comes from
+// 4. The gap is dollars per trip
 {
   const s = pres.addSlide({ masterName: "Content", sectionTitle: "Presentation" });
-  s.addText("New York runs the most trips but ranks third: the gap is dollars per trip", { placeholder: "title" });
-  const order = ["Houston", "Los Angeles", "New York", "Chicago"];
-  s.addChart(pres.charts.BAR, [{ name: "Collected revenue ($)", labels: order, values: order.map((c) => Math.round(+byCity[c].total_collected_revenue)) }], Object.assign({
-    x: 0.6, y: 1.5, w: 5.9, h: 5.2, barDir: "bar", chartColors: order.map((c) => (c === "New York" ? ORANGE : c === "Houston" ? NAVY : GREY)),
-    showTitle: true, title: "Collected revenue by city: New York (orange) ranks third", showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "$#,##0",
-    valAxisLabelFormatCode: "$#,##0", valAxisMinVal: 0, valAxisMaxVal: 220000, valGridLine: grid(), catGridLine: { style: "none" }, showLegend: false, catAxisOrientation: "maxMin",
-    objectName: "Chart: revenue by city",
-  }, chartText));
+  s.addText("Each city's gap to Houston is mostly dollars per trip", { placeholder: "title" });
   const g = ["Los Angeles", "New York", "Chicago"].map((c) => gapTop.find((r) => r.city === c));
   s.addChart(pres.charts.BAR, [
-    { name: "Fewer / more trips", labels: g.map((r) => r.city), values: g.map((r) => Math.round(+r.volume_effect)) },
-    { name: "Lower / higher $ per trip", labels: g.map((r) => r.city), values: g.map((r) => Math.round(+r.per_trip_effect)) },
-  ], Object.assign({
-    x: 6.8, y: 1.5, w: 5.9, h: 5.2, barDir: "col", barGrouping: "stacked", chartColors: [GREY, ORANGE],
-    showTitle: true, title: "Gap to Houston: orange = $ per trip, grey = number of trips", showValue: true, dataLabelPosition: "ctr", dataLabelFormatCode: "$#,##0",
+    { name: "Number of trips", labels: g.map((r) => r.city), values: g.map((r) => Math.round(+r.volume_effect)) },
+    { name: "Dollars per trip", labels: g.map((r) => r.city), values: g.map((r) => Math.round(+r.per_trip_effect)) },
+  ], Object.assign({}, chartText, big, {
+    x: 0.6, y: 1.5, w: 8.6, h: 5.2, barDir: "col", barGrouping: "stacked", chartColors: [GREY, ORANGE],
+    showTitle: false, showValue: true, dataLabelPosition: "ctr", dataLabelFormatCode: "$#,##0",
     valAxisLabelFormatCode: "$#,##0", valGridLine: grid(), catGridLine: { style: "none" }, showLegend: false,
     objectName: "Chart: gap decomposition",
-  }, chartText));
+  }));
+  txt(s, [{ text: "Orange", options: { bold: true, color: C.accent1 } }, { text: " = fewer dollars per trip", options: { color: C.text1 } }], { x: 9.5, y: 2.0, w: 3.2, h: 0.5, fontSize: 20, objectName: "Key orange" });
+  txt(s, [{ text: "Grey", options: { bold: true, color: DGREY } }, { text: " = fewer (or more) trips", options: { color: C.text1 } }], { x: 9.5, y: 2.6, w: 3.2, h: 0.5, fontSize: 20, objectName: "Key grey" });
+  txt(s, [{ text: "New York runs more trips than Houston", options: { bold: true, breakLine: true } }, { text: "and still trails by $46K", options: {} }], { x: 9.5, y: 3.7, w: 3.2, h: 1.2, fontSize: 20, color: C.text2, objectName: "NY callout" });
   note(s, [
     "[1:20–1:48] WHERE THE GAP COMES FROM — EXECUTIVES",
-    "New York runs more trips than Houston, 4,836 to 4,432, yet ranks third. It collects $28.33 a trip against $41.37, a $60,422 per-trip gap.",
+    "Each bar is one city's gap to Houston, split in two. Orange is lower dollars per trip; grey is fewer trips.",
+    "New York runs more trips than Houston, 4,836 to 4,432 — that's the grey bar above zero — yet trails by $46,344 because it collects $28.33 a trip against $41.37, a $60,422 per-trip gap.",
     "LA is the mirror image: the most per trip, the fewest trips. The two pieces add up to each city's gap exactly.",
   ]);
 }
 
-// 5. Why: same price list, different trip length
+// 5. Why: longer trips, same prices
 {
   const s = pres.addSlide({ masterName: "Content", sectionTitle: "Presentation" });
-  s.addText("Same price list everywhere: a trip of the same length earns the same in every city", { placeholder: "title" });
-  const bandLabels = ["0-5", "5-10", "10-15", "15-20", "20-25", "25-30", "30-35"];
-  const series = Object.keys(CITY).map((c) => ({ name: c, labels: bandLabels.map((b) => b + " km"),
-    values: bandLabels.map((b) => +(+bands.find((r) => r.city === c && r.distance_band_km === b).avg_collected_per_trip).toFixed(2)) }));
-  s.addChart(pres.charts.LINE, series, Object.assign({
-    x: 0.6, y: 1.5, w: 7.7, h: 5.2, chartColors: [NAVY, NAVY, NAVY, NAVY], lineSize: 2, lineDataSymbol: "circle", lineDataSymbolSize: 6,
-    showTitle: true, title: "Collected $ per trip by trip length, one line per city",
-    valAxisLabelFormatCode: "$#,##0", valAxisMinVal: 0, valGridLine: grid(), catGridLine: { style: "none" }, showLegend: false,
-    showValAxisTitle: true, valAxisTitle: "$ per trip", showCatAxisTitle: true, catAxisTitle: "Trip distance band",
-    valAxisTitleFontFace: "+mn-lt", catAxisTitleFontFace: "+mn-lt", valAxisTitleColor: "5B6170", catAxisTitleColor: "5B6170", valAxisTitleFontSize: 11, catAxisTitleFontSize: 11,
-    objectName: "Chart: revenue per trip by distance band",
-  }, chartText));
-  txt(s, "Chicago, Houston, Los Angeles and New York: all four lines overlap", { x: 1.6, y: 2.35, w: 3.6, h: 0.6, fontSize: 13, bold: true, color: C.text2, objectName: "Line label" });
-  txt(s, "≈ $44 per trip at 20–25 km in every city", { x: 5.0, y: 5.05, w: 2.9, h: 0.5, fontSize: 12, color: C.text1, objectName: "Line point label" });
-  card(s, 8.6, 1.5, 4.1, 1.55, HEX.tint, "Formula card");
-  txt(s, [
-    { text: "One fare formula", options: { bold: true, fontSize: 16, color: C.text2, breakLine: true } },
-    { text: "$2.50 + $1.10/km + $0.20/min, × surge. " + fareMismatch + " mismatches in " + int(fareTrips) + " trips.", options: { fontSize: 14, color: C.text1 } },
-  ], { x: 8.85, y: 1.65, w: 3.6, h: 1.3, objectName: "Formula text" });
-  card(s, 8.6, 3.25, 4.1, 3.45, HEX.tint, "Short trip card");
-  txt(s, [{ text: "Trip mix is the difference", options: { bold: true, fontSize: 16, color: C.text2 } }], { x: 8.85, y: 3.4, w: 3.6, h: 0.4, objectName: "Mix heading" });
-  const hi = (c, t) => (c === "Chicago" || c === "New York" ? { text: t, options: { bold: true, color: C.accent1 } } : t);
-  table(s, ["City", "Avg km", "Trips < 10 km"], ["Chicago", "New York", "Houston", "Los Angeles"].map((c) => [c, num(byCity[c].avg_distance_km, 0), hi(c, pct0(shortShare[c]))]),
-    { x: 8.85, y: 3.9, w: 3.6, colW: [1.5, 0.9, 1.2], fontSize: 13, name: "Table: trip mix" });
-  txt(s, "Chicago and New York run far more short trips, so each ride adds up to less.", { x: 8.85, y: 5.75, w: 3.6, h: 0.8, fontSize: 13, color: C.text1, objectName: "Mix note" });
+  s.addText("Houston and LA trips are 60% longer, and every city charges the same", { placeholder: "title" });
+  const order = ["Los Angeles", "Houston", "Chicago", "New York"];
+  s.addChart(pres.charts.BAR, [{ name: "Average km per trip", labels: order, values: order.map((c) => +(+byCity[c].avg_distance_km).toFixed(0)) }], Object.assign({}, chartText, big, {
+    x: 0.6, y: 1.5, w: 7.2, h: 5.2, barDir: "col", chartColors: order.map((c) => (c === "Houston" || c === "Los Angeles" ? ORANGE : GREY)),
+    showTitle: true, title: "Average trip length (km)", showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0 \"km\"",
+    valAxisMinVal: 0, valAxisMaxVal: 25, valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" }, showLegend: false,
+    objectName: "Chart: average trip length",
+  }));
+  card(s, 8.2, 1.7, 4.5, 4.8, HEX.tint, "Same price card");
+  txt(s, "0", { x: 8.4, y: 2.0, w: 4.1, h: 1.4, fontSize: 88, bold: true, color: C.accent1, fontFace: "Arial", align: "center", objectName: "Zero mismatches" });
+  txt(s, "price differences in 20,000 trips", { x: 8.4, y: 3.45, w: 4.1, h: 0.9, fontSize: 22, bold: true, color: C.text2, align: "center", objectName: "Zero label" });
+  txt(s, "One fare formula everywhere:\n$2.50 + $1.10/km + $0.20/min, × surge", { x: 8.4, y: 4.6, w: 4.1, h: 1.2, fontSize: 16, color: C.text1, align: "center", objectName: "Formula" });
   note(s, [
     "[1:48–2:21] WHY — PARTNERS",
     "The obvious guess is that some cities charge more. They don't. All 20,000 trips follow one formula: $2.50 plus $1.10 a kilometer plus 20 cents a minute, times surge. Zero mismatches.",
-    "Hold distance constant and the four city lines sit on top of each other.",
-    "The difference is mix: 45% of Chicago trips and 41% of New York trips are under 10 km, against 25% in Houston and 11% in LA.",
+    "What differs is trip length: Houston and LA average 22 to 23 km, New York and Chicago 14.",
+    "And the mix: 45% of Chicago trips and 41% of New York trips are under 10 km, against 25% in Houston and 11% in LA. (Appendix A13 shows a same-length trip earns the same in every city.)",
   ]);
 }
 
-// 6. How we know: model ladder
+// 6. The prediction
 {
   const s = pres.addSlide({ masterName: "Content", sectionTitle: "Presentation" });
-  s.addText("The prediction: the city premium disappears once trip length and surge are in the model", { placeholder: "title" });
-  const cities = ["Houston", "Los Angeles", "New York"];
-  const get = (m, c) => +(+coefs.find((r) => r.model === m && r.term === "city_" + c).coef).toFixed(2);
-  s.addChart(pres.charts.BAR, ["A", "B", "C"].map((m, i) => ({ name: ["Model A: city only", "Model B: + distance + surge", "Model C (final): + distance × surge"][i], labels: cities, values: cities.map((c) => get(m, c)) })), Object.assign({
-    x: 0.6, y: 1.5, w: 7.0, h: 5.2, barDir: "col", barGrouping: "clustered", chartColors: [GREY, DGREY, ORANGE],
-    showTitle: true, title: "Extra $ per trip vs Chicago. Light grey: city only · dark grey: + distance & surge · orange: final model", showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "$0.00",
-    valAxisLabelFormatCode: "$0", valGridLine: grid(), catGridLine: { style: "none" }, showLegend: false,
-    objectName: "Chart: city coefficients by model",
-  }, chartText));
-  table(s, ["Model", "Predictors", "R²", "Test R²", "RMSE"], [
-    ["A", "City", num(fitBy.A.r2, 2), num(fitBy.A.test_r2, 2), money2(fitBy.A.rmse)],
-    ["B", "City + distance + surge", num(fitBy.B.r2, 2), num(fitBy.B.test_r2, 2), money2(fitBy.B.rmse)],
-    [{ text: "C (final)", options: { bold: true, color: C.accent1 } }, "B + distance × surge", { text: num(fitBy.C.r2, 2), options: { bold: true, color: C.accent1 } }, { text: num(fitBy.C.test_r2, 2), options: { bold: true, color: C.accent1 } }, money2(fitBy.C.rmse)],
-  ], { x: 7.9, y: 1.5, w: 4.8, colW: [0.85, 1.85, 0.65, 0.75, 0.7], fontSize: 12, align: ["left", "left", "right", "right", "right"], name: "Table: model fit" });
-  txt(s, [
-    { text: "How it was built", options: { bold: true, fontSize: 16, color: C.text2, breakLine: true } },
-    { text: "Linear regression, solved by hand; robust (HC3) standard errors", options: { bullet: true, fontSize: 14, breakLine: true } },
-    { text: "Only predictors known when a ride is requested; fare, duration and payment status left out as leakage", options: { bullet: true, fontSize: 14, breakLine: true } },
-    { text: "Trained on 13,462 trips, tested on 3,365 it never saw: typical error about $8", options: { bullet: true, fontSize: 14 } },
-  ], { x: 7.9, y: 3.3, w: 4.8, h: 3.4, color: C.text1, paraSpaceAfter: 6, objectName: "Method notes" });
+  s.addText("Trip length and surge predict 90% of revenue per trip; the city adds almost nothing", { placeholder: "title" });
+  s.addChart(pres.charts.BAR, [{ name: "Share of revenue per trip explained (R²)", labels: ["City only", "+ trip length & surge", "+ length × surge (final)"], values: ["A", "B", "C"].map((m) => Math.round(100 * +fitBy[m].r2)) }], Object.assign({}, chartText, big, {
+    x: 0.6, y: 1.6, w: 7.6, h: 5.1, barDir: "col", chartColors: [GREY, GREY, ORANGE],
+    showTitle: true, title: "How much of revenue per trip each model explains (R², %)", showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0\"%\"",
+    valAxisMinVal: 0, valAxisMaxVal: 100, valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" }, showLegend: false,
+    objectName: "Chart: model R2 ladder",
+  }));
+  card(s, 8.6, 1.7, 4.1, 2.3, HEX.tint, "Premium card");
+  txt(s, [{ text: "City premium", options: { bold: true, fontSize: 18, color: C.text2, breakLine: true } },
+    { text: "$13–15 → under $1", options: { bold: true, fontSize: 30, color: C.accent1, breakLine: true } },
+    { text: "per trip, once trip length is counted", options: { fontSize: 15, color: C.text1 } }], { x: 8.85, y: 1.9, w: 3.6, h: 2.0, objectName: "Premium text" });
+  card(s, 8.6, 4.2, 4.1, 2.3, HEX.tint, "Test card");
+  txt(s, [{ text: "Tested on new trips", options: { bold: true, fontSize: 18, color: C.text2, breakLine: true } },
+    { text: "≈ $8 typical miss", options: { bold: true, fontSize: 30, color: C.accent1, breakLine: true } },
+    { text: "on 3,365 trips the model never saw", options: { fontSize: 15, color: C.text1 } }], { x: 8.85, y: 4.4, w: 3.6, h: 2.0, objectName: "Test text" });
   note(s, [
     "[2:21–3:03] THE PREDICTION — DATA LEADER",
     "Model A uses city alone: R² 0.07, and Houston and LA look $13 to $15 a trip richer than Chicago.",
     "Model B adds distance and surge: R² 0.81, and those premiums fall under a dollar.",
-    "Model C adds distance times surge, because surge multiplies the whole fare: R² 0.90, and about 0.91 on the held-out trips, with a typical error of about $8.",
+    "Model C adds distance times surge, because surge multiplies the whole fare: R² 0.90, and 0.91 on the held-out trips, with a typical error of about $8 (RMSE $8.33 in sample, $8.38 on test).",
     "Every predictor is known when a ride is requested; fare, duration and payment status were left out as leakage.",
-    "Q&A backup: Model C leaves small LA (+$0.77) and NY (+$0.49) terms, most likely minutes per km, since duration is deliberately excluded. RMSE $8.33 in sample, $8.38 on the test set.",
+    "Q&A backup: Model C leaves small LA (+$0.77) and NY (+$0.49) terms, most likely minutes per km. Full coefficients: appendix A7 and A14.",
   ]);
 }
 
-// 7. Rigor: ruled out + assumptions + checks
+// 7. Ruled out + assumptions + checks
 {
   const s = pres.addSlide({ masterName: "Content", sectionTitle: "Presentation" });
-  s.addText("Payment failures and cancellations don't explain the gap, and every number was checked twice", { placeholder: "title" });
+  s.addText("Payment failures and cancellations are the same in every city", { placeholder: "title" });
   const cities = Object.keys(CITY);
   const rb = Object.fromEntries(rates.map((r) => [r.city, r]));
-  s.addChart(pres.charts.BAR, [{ name: "Payment failed or refunded", labels: cities, values: cities.map((c) => +(100 * +rb[c].fail_rate).toFixed(1)) }], Object.assign({
-    x: 0.6, y: 1.5, w: 3.6, h: 2.8, barDir: "col", chartColors: [GREY], showTitle: true, title: "Payment failed or refunded (%): flat",
-    showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.0", valAxisMinVal: 0, valAxisMaxVal: 5, valGridLine: grid(), catGridLine: { style: "none" }, showLegend: false,
+  const small = Object.assign({}, chartText, { catAxisLabelFontSize: 13, dataLabelFontSize: 14, titleFontSize: 15 });
+  s.addChart(pres.charts.BAR, [{ name: "Payment failed or refunded", labels: cities, values: cities.map((c) => Math.round(100 * +rb[c].fail_rate)) }], Object.assign({}, small, {
+    x: 0.6, y: 1.5, w: 5.9, h: 3.4, barDir: "col", chartColors: [GREY], showTitle: true, title: "Payments failed (%)",
+    showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0\"%\"", valAxisMinVal: 0, valAxisMaxVal: 4, valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" }, showLegend: false,
     objectName: "Chart: payment failure rate",
-  }, chartText, { catAxisLabelFontSize: 10 }));
-  s.addChart(pres.charts.BAR, [{ name: "Cancelled", labels: cities, values: cities.map((c) => +(100 * +rb[c].cancel_rate).toFixed(1)) }], Object.assign({
-    x: 4.4, y: 1.5, w: 3.6, h: 2.8, barDir: "col", chartColors: [GREY], showTitle: true, title: "Requests cancelled (%): flat",
-    showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.0", valAxisMinVal: 0, valAxisMaxVal: 20, valGridLine: grid(), catGridLine: { style: "none" }, showLegend: false,
+  }));
+  s.addChart(pres.charts.BAR, [{ name: "Cancelled", labels: cities, values: cities.map((c) => Math.round(100 * +rb[c].cancel_rate)) }], Object.assign({}, small, {
+    x: 6.8, y: 1.5, w: 5.9, h: 3.4, barDir: "col", chartColors: [GREY], showTitle: true, title: "Trips cancelled (%)",
+    showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0\"%\"", valAxisMinVal: 0, valAxisMaxVal: 20, valAxisHidden: true, valGridLine: { style: "none" }, catGridLine: { style: "none" }, showLegend: false,
     objectName: "Chart: cancellation rate",
-  }, chartText, { catAxisLabelFontSize: 10 }));
-  txt(s, "Neither differs meaningfully by city: Cramér's V < 0.02 for both (p = " + num(R.chi2_payment.p, 2) + " and " + num(R.chi2_cancel.p, 2) + ").",
-    { x: 0.6, y: 4.4, w: 7.4, h: 0.6, fontSize: 14, bold: true, color: C.text1, objectName: "Chi-square note" });
-  card(s, 0.6, 5.05, 7.4, 1.65, HEX.tint, "Assumptions card");
-  txt(s, [
-    { text: "Assumptions", options: { bold: true, fontSize: 14, color: C.text2, breakLine: true } },
-    { text: "Failed or refunded payments count as $0 (refunds treated as full) · a trip belongs to its pickup city · distance stands for the upfront route estimate · all trips Jan 2022–Jun 2024, not a sample · revenue, not profit", options: { fontSize: 13, color: C.text1 } },
-  ], { x: 0.85, y: 5.15, w: 6.9, h: 1.45, objectName: "Assumptions" });
-  const checks = [
-    ["Instructor baseline reproduced", "16,827 trips · $35.93 mean fare · $26.44 SD"],
-    ["52 / 52 automated checks pass", "SQL, regression and chi-square recomputed a second way"],
-    ["25 / 25 planning numbers match", "plus 3 headline numbers rebuilt with plain Python loops"],
-    ["Blind Devil's Advocate", "A separate AI agent recomputed every number without seeing the analysis"],
-  ];
-  checks.forEach((c, i) => {
-    const y = 1.5 + i * 1.3;
-    card(s, 8.3, y, 4.4, 1.15, HEX.tint, "Check card " + (i + 1));
-    s.addShape(pres.shapes.OVAL, { x: 8.5, y: y + 0.32, w: 0.5, h: 0.5, fill: { color: C.text2 }, line: { type: "none" }, objectName: "Check badge " + (i + 1) });
-    txt(s, "✓", { x: 8.5, y: y + 0.32, w: 0.5, h: 0.5, fontSize: 18, bold: true, color: C.background1, align: "center", valign: "middle", objectName: "Check mark " + (i + 1) });
-    txt(s, [{ text: c[0], options: { bold: true, fontSize: 15, color: C.text2, breakLine: true } }, { text: c[1], options: { fontSize: 12, color: C.text1 } }],
-      { x: 9.15, y: y + 0.15, w: 3.4, h: 0.9, objectName: "Check text " + (i + 1) });
-  });
+  }));
+  card(s, 0.6, 5.15, 5.9, 1.55, HEX.tint, "Assumptions card");
+  txt(s, [{ text: "Assumptions", options: { bold: true, fontSize: 15, color: C.text2, breakLine: true } },
+    { text: "Failed payments = $0 · trip belongs to pickup city · distance = route estimate · all trips 2022–24 · revenue, not profit", options: { fontSize: 14, color: C.text1 } }],
+    { x: 0.85, y: 5.28, w: 5.4, h: 1.35, objectName: "Assumptions" });
+  card(s, 6.8, 5.15, 5.9, 1.55, HEX.tint, "Checks card");
+  txt(s, [{ text: "Checked", options: { bold: true, fontSize: 15, color: C.text2, breakLine: true } },
+    { text: "✓ Instructor baseline matched   ✓ 52 / 52 tests pass   ✓ Every number recomputed independently", options: { fontSize: 14, color: C.text1 } }],
+    { x: 7.05, y: 5.28, w: 5.4, h: 1.35, objectName: "Checks" });
   note(s, [
     "[3:03–3:43] RIGOR AND ASSUMPTIONS — DATA LEADER",
-    "Payment failures, 2.5 to 2.9%, and cancellations, 14 to 16%, are the same in every city: Cramér's V under 0.02.",
-    "Our assumptions: failed or refunded payments count as zero, a trip belongs to its pickup city, distance stands for the upfront route estimate, and this is every trip from January 2022 to June 2024, not a sample.",
-    "We reproduced the instructor's baseline, passed 52 of 52 checks, and a separate AI agent recomputed every number blind.",
+    "Payment failures, 2.5 to 2.9%, and cancellations, 14 to 16%, are the same in every city: Cramér's V under 0.02 (p = " + num(R.chi2_payment.p, 2) + " and " + num(R.chi2_cancel.p, 2) + ").",
+    "Our assumptions: failed or refunded payments count as zero, a trip belongs to its pickup city, distance stands for the upfront route estimate, and this is every trip from January 2022 to June 2024, not a sample. It's revenue, not profit.",
+    "We reproduced the instructor's baseline (16,827 trips, $35.93 mean fare, $26.44 SD), passed 52 of 52 checks, and a separate AI agent recomputed every number blind.",
     "Row flow (appendix A1): 20,000 trips → 16,827 completed (3,173 dropped: 2,966 cancelled, 207 in progress); every join drops 0 rows.",
   ]);
 }
 
-// 8. Next steps (partner)
+// 8. Next steps: two pilots
 {
   const s = pres.addSlide({ masterName: "Content", sectionTitle: "Presentation" });
-  s.addText("Next: two 60-day pilots measured against control zones, before any rollout", { placeholder: "title" });
-  const rows = [
-    ["Days 1–30", "Launch an airport and cross-town promotion pilot in selected New York and Chicago zones", "Marketing + partner ops", "Avg km and $ per trip vs control zones"],
-    ["Days 1–30", "Launch a driver-retention pilot in Houston and LA", "Driver operations", "Active drivers; trips per driver vs prior months"],
-    ["Days 31–60", "Read both pilots; scale only what beats control", "BI + partner leads", "$ per trip; active drivers"],
-    ["Days 31–60", "Keep one price list; A/B test any price change", "Pricing", "$ per trip; cancellation rate"],
-    ["Days 61–90", "Add driver-pay and cost data to move from revenue to profit", "Data / BI", "Margin per trip by city"],
+  s.addText("Next: two 60-day pilots, scaled only if they beat a control group", { placeholder: "title" });
+  const pilots = [
+    ["Pilot 1", "Win longer trips", "New York & Chicago", "Airport and cross-town promotions", "$ per trip vs. control zones"],
+    ["Pilot 2", "Keep drivers", "Houston & LA", "Driver-retention offer", "Active drivers vs. prior months"],
   ];
-  table(s, ["When", "Action", "Owner (suggested)", "Measure"], rows, { x: 0.6, y: 1.5, w: 8.6, colW: [1.1, 3.9, 1.7, 1.9], fontSize: 12, rowH: 0.7, align: ["left", "left", "left", "left"], name: "Table: 90-day plan" });
-  card(s, 9.5, 1.5, 3.2, 5.2, HEX.tint, "Driver value card");
-  txt(s, [{ text: "Why retention: one active driver's revenue", options: { bold: true, fontSize: 16, color: C.text2, breakLine: true } },
-    { text: "Collected revenue per active driver, Jan 2022–Jun 2024", options: { fontSize: 12, color: C.text1 } }], { x: 9.75, y: 1.65, w: 2.75, h: 1.0, objectName: "Driver value heading" });
-  ["Los Angeles", "Houston", "New York", "Chicago"].forEach((c, i) => {
-    const y = 2.8 + i * 0.95;
-    txt(s, money0(revPerDriver[c]), { x: 9.75, y, w: 2.75, h: 0.5, fontSize: 28, bold: true, color: (c === "Houston" || c === "Los Angeles") ? ORANGE : DGREY, fontFace: "Arial", objectName: "Driver value " + c });
-    txt(s, c + " · " + num(drivers.find((d) => d.city === c).trips_per_active_driver, 0) + " trips per driver", { x: 9.75, y: y + 0.5, w: 2.75, h: 0.35, fontSize: 12, color: C.text1, objectName: "Driver label " + c });
+  pilots.forEach((p, i) => {
+    const x = 0.6 + i * 6.15;
+    card(s, x, 1.6, 5.95, 4.0, i === 0 ? HEX.navy : HEX.tint, "Pilot card " + (i + 1));
+    const dark = i === 0;
+    txt(s, p[0], { x: x + 0.35, y: 1.85, w: 5.2, h: 0.4, fontSize: 15, bold: true, color: dark ? "F59A62" : C.accent1, objectName: "Pilot label " + (i + 1) });
+    txt(s, p[1], { x: x + 0.35, y: 2.3, w: 5.2, h: 0.8, fontSize: 34, bold: true, color: dark ? C.background1 : C.text2, objectName: "Pilot name " + (i + 1) });
+    txt(s, [{ text: "Where  ", options: { bold: true } }, { text: p[2], options: { breakLine: true } },
+      { text: "What  ", options: { bold: true } }, { text: p[3], options: { breakLine: true } },
+      { text: "Measure  ", options: { bold: true } }, { text: p[4] }],
+      { x: x + 0.35, y: 3.3, w: 5.2, h: 2.1, fontSize: 18, color: dark ? C.background1 : C.text1, paraSpaceAfter: 8, objectName: "Pilot details " + (i + 1) });
   });
+  txt(s, "Then: scale what wins · add cost data to measure profit", { x: 0.6, y: 5.9, w: 12.1, h: 0.6, fontSize: 20, bold: true, color: C.text2, align: "center", objectName: "Then line" });
   note(s, [
     "[3:43–4:18] NEXT STEPS — PARTNERS",
-    "Because we found relationships, not proof of cause, we recommend pilots.",
-    "Days 1 to 30: launch promotions for longer trips in selected New York and Chicago zones, and a driver-retention pilot in Houston and LA.",
-    "Days 31 to 60: compare against control zones and scale only what wins. By day 90: add driver-pay and cost data so we can talk about profit.",
-    "Each active driver brought in about $1,950 in Houston and LA over 30 months.",
-    "Owners are suggested roles, to be confirmed with the partner team.",
+    "Because we found relationships, not proof of cause, we recommend pilots, not a rollout.",
+    "Pilot 1, New York and Chicago: airport and cross-town promotions in selected zones for 60 days, measuring average km and $ per trip against matched control zones.",
+    "Pilot 2, Houston and LA: a driver-retention offer, measuring active drivers and trips per driver. Each active driver brought in about $1,950 there over 30 months.",
+    "Days 31–60: scale only what beats control. By day 90: add driver-pay and cost data so we can talk about profit. Owners are suggested in appendix A15, to be confirmed with the partner team.",
   ]);
 }
 
 // 9. Stewardship
 {
   const s = pres.addSlide({ masterName: "Content", sectionTitle: "Presentation" });
-  s.addText("Stewardship: invest where it bears fruit, keep one honest price list", { placeholder: "title" });
+  s.addText("Stewardship guided the recommendation", { placeholder: "title" });
   const cols = [
-    ["Invest where it bears fruit", "Matthew 25:14–30, the Parable of the Talents", "Put the next dollar of effort where it pays: trip mix in New York and Chicago, driver supply in Houston and LA."],
-    ["One honest balance", "Proverbs 11:1", "Every rider in every city pays by the same rule: zero fare mismatches in 20,000 trips."],
-    ["People behind the trips", "Caring for drivers' livelihoods", "Grow by giving drivers more good trips, not by squeezing them."],
+    ["Invest where it bears fruit", "Matthew 25:14–30"],
+    ["One honest price for everyone", "Proverbs 11:1"],
+    ["More good trips for drivers", "Caring for their livelihoods"],
   ];
   cols.forEach((c, i) => {
     const x = 0.6 + i * 4.1;
-    card(s, x, 1.6, 3.85, 4.9, HEX.tint, "Stewardship card " + (i + 1));
-    s.addShape(pres.shapes.OVAL, { x: x + 0.3, y: 1.9, w: 0.7, h: 0.7, fill: { color: C.text2 }, line: { type: "none" }, objectName: "Stewardship badge " + (i + 1) });
-    txt(s, String(i + 1), { x: x + 0.3, y: 1.9, w: 0.7, h: 0.7, fontSize: 22, bold: true, color: C.background1, align: "center", valign: "middle", objectName: "Stewardship number " + (i + 1) });
-    txt(s, [{ text: c[0], options: { bold: true, fontSize: 20, color: C.text2, breakLine: true } }, { text: c[1], options: { italic: true, fontSize: 14, color: C.text1 } }], { x: x + 0.3, y: 2.85, w: 3.3, h: 1.1, objectName: "Stewardship heading " + (i + 1) });
-    txt(s, c[2], { x: x + 0.3, y: 4.05, w: 3.3, h: 2.2, fontSize: 16, color: C.text1, objectName: "Stewardship body " + (i + 1) });
+    card(s, x, 1.8, 3.85, 3.8, HEX.tint, "Stewardship card " + (i + 1));
+    s.addShape(pres.shapes.OVAL, { x: x + 1.5, y: 2.2, w: 0.85, h: 0.85, fill: { color: C.text2 }, line: { type: "none" }, objectName: "Stewardship badge " + (i + 1) });
+    txt(s, String(i + 1), { x: x + 1.5, y: 2.2, w: 0.85, h: 0.85, fontSize: 26, bold: true, color: C.background1, align: "center", valign: "middle", objectName: "Stewardship number " + (i + 1) });
+    txt(s, c[0], { x: x + 0.3, y: 3.35, w: 3.25, h: 1.2, fontSize: 24, bold: true, color: C.text2, align: "center", objectName: "Stewardship heading " + (i + 1) });
+    txt(s, c[1], { x: x + 0.3, y: 4.6, w: 3.25, h: 0.5, fontSize: 16, italic: true, color: C.text1, align: "center", objectName: "Stewardship ref " + (i + 1) });
   });
   note(s, [
     "[4:18–4:38] STEWARDSHIP",
@@ -436,7 +391,7 @@ const pct0 = (x) => Math.round(100 * +x) + "%";
 {
   const s = pres.addSlide({ masterName: "Title Dark", sectionTitle: "Presentation" });
   s.addText("Houston wins on longer trips, not higher prices", { placeholder: "title" });
-  s.addText("Pilot longer trips in New York and Chicago, pilot driver retention in Houston and LA, keep one price list.\nQuestions?  ·  Every table and chart: BUS310_Appendix_Data_Tables.pptx  ·  github.com/connorace67/bju-bus-310-template-repo", { placeholder: "body" });
+  s.addText("Pilot longer trips in New York & Chicago · pilot driver retention in Houston & LA · keep one price\nQuestions?", { placeholder: "body" });
   note(s, [
     "[4:38–4:55] CLOSE (5 seconds of buffer to 5:00)",
     "So: Houston wins on longer trips, not higher prices. Pilot longer trips in New York and Chicago, pilot driver retention in Houston and LA, and keep one price list. Thank you. Every table is in our appendix.",
@@ -450,7 +405,7 @@ pres.addSection({ title: "Appendix" });
 {
   const s = pres.addSlide({ masterName: "Section Dark", sectionTitle: "Appendix" });
   s.addText("Appendix: every table and chart", { placeholder: "title" });
-  s.addText("A1 data pipeline · A2 revenue and drivers · A3 gap decomposition · A4 distance bands · A5 fare formula · A6–A8 regression · A9–A11 chi-square and rates", { placeholder: "body" });
+  s.addText("A1 data pipeline · A2 revenue and drivers · A3 gap decomposition · A4 distance bands · A5 fare formula · A6–A8 regression · A9–A11 chi-square and rates · A12–A14 charts from the earlier deck · A15 90-day plan", { placeholder: "body" });
   note(s, ["Backup for Q&A. Not presented live."]);
 }
 
@@ -610,6 +565,72 @@ pres.addSection({ title: "Appendix" });
     { x: 0.6, y: 1.5, w: 12.1, fontSize: 14, rowH: 0.45, name: "Table: rates with CIs" });
   txt(s, "Wilson score intervals, computed by hand. Every city's interval overlaps the others. Source: data/rates_by_city.csv.", { x: 0.6, y: 4.2, w: 12.1, h: 0.5, fontSize: 12, color: C.text1, objectName: "A11 note" });
   note(s, ["Rates and intervals back the 'what we ruled out' slide."]);
+}
+
+
+// A12 revenue by city chart
+{
+  const s = pres.addSlide({ masterName: "Appendix", sectionTitle: "Appendix" });
+  s.addText("A12 · Collected revenue by city: Houston #1, New York third despite the most trips", { placeholder: "title" });
+  const order = ["Houston", "Los Angeles", "New York", "Chicago"];
+  s.addChart(pres.charts.BAR, [{ name: "Collected revenue ($)", labels: order, values: order.map((c) => Math.round(+byCity[c].total_collected_revenue)) }], Object.assign({}, chartText, {
+    x: 0.6, y: 1.5, w: 7.6, h: 5.2, barDir: "bar", chartColors: order.map((c) => (c === "Houston" ? ORANGE : GREY)),
+    showTitle: false, showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "$#,##0",
+    valAxisLabelFormatCode: "$#,##0", valAxisMinVal: 0, valAxisMaxVal: 220000, valGridLine: grid(), catGridLine: { style: "none" }, showLegend: false, catAxisOrientation: "maxMin",
+    objectName: "Chart: revenue by city",
+  }));
+  table(s, ["City", "Trips", "$ / trip"], order.map((c) => [c, int(byCity[c].completed_trips), money2(byCity[c].avg_collected_per_trip)]), { x: 8.6, y: 1.8, w: 4.1, colW: [1.7, 1.1, 1.3], fontSize: 14, name: "Table: trips and $ per trip" });
+  note(s, ["Source: data/city_summary.csv."]);
+}
+
+// A13 distance band line chart
+{
+  const s = pres.addSlide({ masterName: "Appendix", sectionTitle: "Appendix" });
+  s.addText("A13 · A trip of the same length earns the same in every city", { placeholder: "title" });
+  const bandLabels = ["0-5", "5-10", "10-15", "15-20", "20-25", "25-30", "30-35"];
+  const series = Object.keys(CITY).map((c) => ({ name: c, labels: bandLabels.map((b) => b + " km"),
+    values: bandLabels.map((b) => +(+bands.find((r) => r.city === c && r.distance_band_km === b).avg_collected_per_trip).toFixed(2)) }));
+  s.addChart(pres.charts.LINE, series, Object.assign({}, chartText, {
+    x: 0.6, y: 1.5, w: 8.4, h: 5.2, chartColors: [NAVY, NAVY, NAVY, NAVY], lineSize: 2, lineDataSymbol: "circle", lineDataSymbolSize: 6,
+    showTitle: true, title: "Collected $ per trip by trip length, one line per city",
+    valAxisLabelFormatCode: "$#,##0", valAxisMinVal: 0, valGridLine: grid(), catGridLine: { style: "none" }, showLegend: false,
+    objectName: "Chart: revenue per trip by distance band",
+  }));
+  txt(s, "Chicago, Houston, Los Angeles and New York: the four lines overlap", { x: 1.5, y: 2.35, w: 3.8, h: 0.6, fontSize: 13, bold: true, color: C.text2, objectName: "Line label" });
+  table(s, ["City", "Trips < 10 km"], ["Chicago", "New York", "Houston", "Los Angeles"].map((c) => [c, pct0(shortShare[c])]), { x: 9.3, y: 1.8, w: 3.4, colW: [1.9, 1.5], fontSize: 14, name: "Table: trip mix" });
+  note(s, ["Bands over 35 km are left off the chart because New York has no trips there; see A4. Source: data/revenue_by_distance_band.csv."]);
+}
+
+// A14 coefficients by model chart
+{
+  const s = pres.addSlide({ masterName: "Appendix", sectionTitle: "Appendix" });
+  s.addText("A14 · Extra $ per trip vs Chicago shrinks to under $1 once trip length is in the model", { placeholder: "title" });
+  const cities = ["Houston", "Los Angeles", "New York"];
+  const get = (m, c) => +(+coefs.find((r) => r.model === m && r.term === "city_" + c).coef).toFixed(2);
+  s.addChart(pres.charts.BAR, ["A", "B", "C"].map((m, i) => ({ name: ["Model A: city only", "Model B: + distance + surge", "Model C (final): + distance × surge"][i], labels: cities, values: cities.map((c) => get(m, c)) })), Object.assign({}, chartText, {
+    x: 0.6, y: 1.5, w: 12.1, h: 5.2, barDir: "col", barGrouping: "clustered", chartColors: [GREY, DGREY, ORANGE],
+    showTitle: true, title: "Light grey: city only · dark grey: + distance & surge · orange: final model", showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "$0.00",
+    valAxisLabelFormatCode: "$0", valGridLine: grid(), catGridLine: { style: "none" }, showLegend: false,
+    objectName: "Chart: city coefficients by model",
+  }));
+  note(s, ["Source: data/regression_coefficients.csv."]);
+}
+
+// A15 90-day plan
+{
+  const s = pres.addSlide({ masterName: "Appendix", sectionTitle: "Appendix" });
+  s.addText("A15 · 90-day pilot plan with suggested owners and measures", { placeholder: "title" });
+  const rows = [
+    ["Days 1–30", "Launch an airport and cross-town promotion pilot in selected New York and Chicago zones", "Marketing + partner ops", "Avg km and $ per trip vs control zones"],
+    ["Days 1–30", "Launch a driver-retention pilot in Houston and LA", "Driver operations", "Active drivers; trips per driver vs prior months"],
+    ["Days 31–60", "Read both pilots; scale only what beats control", "BI + partner leads", "$ per trip; active drivers"],
+    ["Days 31–60", "Keep one price list; A/B test any price change", "Pricing", "$ per trip; cancellation rate"],
+    ["Days 61–90", "Add driver-pay and cost data to move from revenue to profit", "Data / BI", "Margin per trip by city"],
+  ];
+  table(s, ["When", "Action", "Owner (suggested)", "Measure"], rows, { x: 0.6, y: 1.5, w: 12.1, colW: [1.4, 5.6, 2.4, 2.7], fontSize: 14, rowH: 0.55, align: ["left", "left", "left", "left"], name: "Table: 90-day plan" });
+  table(s, ["City", "Collected revenue per active driver (Jan 2022–Jun 2024)", "Trips per active driver"], ["Los Angeles", "Houston", "New York", "Chicago"].map((c) => [c, money0(revPerDriver[c]), num(drivers.find((d) => d.city === c).trips_per_active_driver, 0)]),
+    { x: 0.6, y: 5.0, w: 12.1, colW: [2.4, 6.2, 3.5], fontSize: 13, rowH: 0.3, name: "Table: driver value" });
+  note(s, ["Owners are suggested roles, to be confirmed with the partner team."]);
 }
 
 }
